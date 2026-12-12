@@ -1,0 +1,2915 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KodAkademi" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>KodAkademi Mobil — Yazılım Öğrenme Uygulaması</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    code, pre, textarea.code-editor { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeSlideUp 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 overflow-x-hidden">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-up">
+      <div class="flex items-center gap-3 text-rose-500 mb-3">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">İlerlemeyi Sıfırla</h3>
+      </div>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">
+        Tüm XP puanların, tamamlanan derslerin, çözülen görevlerin ve rozetlerin sıfırlanacak. Bu işlem geri alınamaz. Devam etmek istiyor musun?
+      </p>
+      <div class="flex justify-end gap-3">
+        <button id="cancel-reset-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Vazgeç</button>
+        <button id="confirm-reset-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">Evet, Sıfırla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" class="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-sm hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
+            <i data-lucide="terminal" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-indigo-500 to-violet-500 bg-clip-text text-transparent">KodAkademi</span>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-none">Yazılım Stüdyosu</p>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Menüyü kapat">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- User Level Card -->
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+        <div class="bg-slate-100 dark:bg-slate-800/70 rounded-xl p-3">
+          <div class="flex items-center justify-between mb-1.5">
+            <span id="sidebar-level" class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Seviye 1 • Çaylak</span>
+            <span id="sidebar-xp" class="text-xs font-semibold text-slate-600 dark:text-slate-300">0 XP</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div id="sidebar-xp-bar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-2.5 text-xs text-slate-500 dark:text-slate-400">
+            <span class="flex items-center gap-1"><i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500"></i> <span id="sidebar-streak">1</span> Gün Seri</span>
+            <span class="flex items-center gap-1"><i data-lucide="award" class="w-3.5 h-3.5 text-emerald-500"></i> <span id="sidebar-badges-count">0</span>/6 Rozet</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nav Links -->
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto custom-scrollbar" id="main-nav">
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span>Genel Bakış</span>
+        </button>
+        <button data-tab="lessons" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
+          <span>Etkileşimli Dersler</span>
+        </button>
+        <button data-tab="playground" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <i data-lucide="code-2" class="w-4 h-4 shrink-0"></i>
+          <span>Canlı Kod Editörü</span>
+        </button>
+        <button data-tab="challenges" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <i data-lucide="swords" class="w-4 h-4 shrink-0"></i>
+          <span>Kodlama Görevleri</span>
+        </button>
+        <button data-tab="bughunt" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <i data-lucide="bug" class="w-4 h-4 shrink-0"></i>
+          <span>Bug Avı (Hata Bul)</span>
+        </button>
+        <button data-tab="projects" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <i data-lucide="folder-git-2" class="w-4 h-4 shrink-0"></i>
+          <span>Mini Projeler</span>
+        </button>
+        <button data-tab="quiz" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <i data-lucide="help-circle" class="w-4 h-4 shrink-0"></i>
+          <span>Quiz &amp; Bilgi Kartları</span>
+        </button>
+        <button data-tab="visualizer" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+          <span>Algoritma Görselleştirici</span>
+        </button>
+        <button data-tab="glossary" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <i data-lucide="library" class="w-4 h-4 shrink-0"></i>
+          <span>Sözlük &amp; Kopya Kağıdı</span>
+        </button>
+        <button data-tab="mentor" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <i data-lucide="bot" class="w-4 h-4 shrink-0"></i>
+          <span>Akıllı Kod Rehberi</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer Controls -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <button id="theme-toggle-btn" class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Tema Değiştir">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-indigo-600"></i>
+          <span class="dark:hidden">Koyu</span>
+          <span class="hidden dark:inline">Açık</span>
+        </button>
+        <button id="sound-toggle-btn" class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Ses Efektleri">
+          <i data-lucide="volume-2" class="w-4 h-4 text-emerald-500" id="sound-icon"></i>
+          <span id="sound-label">Ses Açık</span>
+        </button>
+        <button id="open-reset-btn" class="p-2 rounded-xl text-slate-500 hover:text-rose-500 hover:bg-rose-500/10 transition" title="İlerlemeyi Sıfırla">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="open-sidebar-btn" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700" aria-label="Menüyü aç">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-base sm:text-lg font-bold truncate">Genel Bakış</h1>
+            <p id="page-subtitle" class="text-xs text-slate-500 dark:text-slate-400 truncate hidden sm:block">Yazılım yolculuğuna hoş geldin! Adım adım ustalaş.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-semibold">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+            <span id="header-xp">0 XP</span>
+          </div>
+          <button id="quick-playground-btn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>Kod Yaz</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="flex-1 p-3 sm:p-6 pb-24 lg:pb-6 max-w-7xl w-full mx-auto">
+
+        <!-- 1. DASHBOARD VIEW -->
+        <section id="view-dashboard" class="tab-view space-y-6 animate-fade-up">
+          <!-- Hero Welcome -->
+          <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 p-6 sm:p-8 text-white shadow-xl">
+            <div class="relative z-10 max-w-2xl">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold mb-3">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Her Şey Tek Platformda
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Kodlamayı Yaparak Öğren!</h2>
+              <p class="text-indigo-100 text-sm sm:text-base mb-5">
+                Python, JavaScript, Web Tasarım ve Algoritmalar. Dersleri oku, canlı editörde test et, görevleri çöz ve algoritmaları görselleştir.
+              </p>
+              <div class="flex flex-wrap gap-3">
+                <button data-goto="lessons" class="goto-btn px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-semibold text-sm hover:bg-indigo-50 transition flex items-center gap-2 shadow">
+                  <i data-lucide="book-open" class="w-4 h-4"></i> Derslere Başla
+                </button>
+                <button data-goto="challenges" class="goto-btn px-4 py-2.5 rounded-xl bg-indigo-500/40 hover:bg-indigo-500/60 border border-white/25 text-white font-semibold text-sm transition flex items-center gap-2">
+                  <i data-lucide="swords" class="w-4 h-4"></i> Görev Çöz
+                </button>
+              </div>
+            </div>
+            <div class="hidden md:flex absolute right-6 bottom-4 opacity-20 pointer-events-none">
+              <i data-lucide="code-2" class="w-44 h-44"></i>
+            </div>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-2">
+                <span>Tamamlanan Ders</span>
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+              </div>
+              <div class="text-2xl font-extrabold" id="stat-lessons">0 / 16</div>
+              <div class="text-xs text-slate-500 mt-1" id="stat-lessons-pct">%0 tamamlandı</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-2">
+                <span>Çözülen Görev</span>
+                <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+              </div>
+              <div class="text-2xl font-extrabold" id="stat-challenges">0 / 6</div>
+              <div class="text-xs text-slate-500 mt-1">Algoritma pratikleri</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-2">
+                <span>Quiz Doğruluğu</span>
+                <i data-lucide="target" class="w-4 h-4 text-indigo-500"></i>
+              </div>
+              <div class="text-2xl font-extrabold" id="stat-quiz-acc">-</div>
+              <div class="text-xs text-slate-500 mt-1" id="stat-quiz-count">0 soru yanıtlandı</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-2">
+                <span>Çalıştırılan Kod</span>
+                <i data-lucide="terminal" class="w-4 h-4 text-violet-500"></i>
+              </div>
+              <div class="text-2xl font-extrabold" id="stat-runs">0</div>
+              <div class="text-xs text-slate-500 mt-1">Canlı editör denemesi</div>
+            </div>
+          </div>
+
+          <!-- Daily Quests & Certificate -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="calendar-check" class="w-4 h-4 text-emerald-500"></i> Günlük Görevler</h3>
+                <span class="text-xs text-slate-500">Her gün yenilenir</span>
+              </div>
+              <div id="daily-quests-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <h3 class="font-bold text-base flex items-center gap-2 mb-1.5"><i data-lucide="award" class="w-4 h-4 text-amber-500"></i> Başarı Sertifikası</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Adını yaz ve seçtiğin parkur için indirilebilir sertifika oluştur.</p>
+                <input id="cert-name-input" type="text" placeholder="Adın Soyadın..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm mb-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <select id="cert-track-select" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm mb-3"></select>
+              </div>
+              <button id="generate-cert-btn" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                <i data-lucide="download" class="w-4 h-4"></i> Sertifika Oluştur (PNG)
+              </button>
+            </div>
+          </div>
+
+          <!-- Tracks Progress + Badges -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-base">Öğrenme Parkurları</h3>
+                <button data-goto="lessons" class="goto-btn text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Tümüne Git →</button>
+              </div>
+              <div id="dashboard-tracks" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+              <h3 class="font-bold text-base mb-4">Kazanılan Rozetler</h3>
+              <div id="dashboard-badges" class="grid grid-cols-2 gap-2.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. LESSONS VIEW -->
+        <section id="view-lessons" class="tab-view hidden space-y-5 animate-fade-up">
+          <!-- Track Selector -->
+          <div id="track-pills" class="flex flex-wrap gap-2"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Lesson List -->
+            <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2 h-fit">
+              <h3 id="current-track-title" class="font-bold text-sm text-slate-500 dark:text-slate-400 uppercase tracking-wider px-2 pb-2 border-b border-slate-200 dark:border-slate-800">Dersler</h3>
+              <div id="lesson-list" class="space-y-1.5"></div>
+            </div>
+
+            <!-- Lesson Content -->
+            <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4">
+                <div>
+                  <span id="lesson-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 mb-1.5">Ders 1</span>
+                  <h2 id="lesson-title" class="text-xl sm:text-2xl font-extrabold">Ders Başlığı</h2>
+                </div>
+                <span id="lesson-status-pill" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Devam Ediyor</span>
+              </div>
+
+              <div id="lesson-body" class="space-y-4 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed"></div>
+
+              <!-- Code Example Box -->
+              <div class="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-950 text-slate-100">
+                <div class="flex items-center justify-between px-4 py-2 bg-slate-900 border-b border-slate-800">
+                  <span id="lesson-code-lang" class="text-xs font-mono text-slate-400">python</span>
+                  <div class="flex items-center gap-2">
+                    <button id="copy-lesson-code-btn" class="text-xs text-slate-300 hover:text-white flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 transition">
+                      <i data-lucide="copy" class="w-3.5 h-3.5"></i> Kopyala
+                    </button>
+                    <button id="try-in-playground-btn" class="text-xs text-white flex items-center gap-1 px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 font-semibold transition">
+                      <i data-lucide="play" class="w-3.5 h-3.5"></i> Editörde Dene
+                    </button>
+                  </div>
+                </div>
+                <pre id="lesson-code-block" class="p-4 text-xs sm:text-sm overflow-x-auto custom-scrollbar leading-relaxed"></pre>
+              </div>
+
+              <!-- Pro Tip -->
+              <div class="rounded-xl bg-amber-500/10 border border-amber-500/20 p-4 flex gap-3">
+                <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i>
+                <div class="text-sm">
+                  <span class="font-bold text-amber-600 dark:text-amber-400 block mb-0.5">Usta İpucu</span>
+                  <span id="lesson-tip" class="text-slate-700 dark:text-slate-300"></span>
+                </div>
+              </div>
+
+              <!-- Mini Check Question -->
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+                <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Hızlı Kontrol Sorusu</div>
+                <p id="lesson-check-q" class="text-sm font-semibold"></p>
+                <div id="lesson-check-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                <p id="lesson-check-feedback" class="text-xs font-medium hidden"></p>
+              </div>
+
+              <!-- Navigation & Complete -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <button id="prev-lesson-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1.5">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i> Önceki
+                </button>
+                <div class="flex items-center gap-2">
+                  <button id="complete-lesson-btn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="check" class="w-4 h-4"></i> Dersi Tamamla (+25 XP)
+                  </button>
+                  <button id="next-lesson-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1.5">
+                    Sonraki <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. PLAYGROUND VIEW -->
+        <section id="view-playground" class="tab-view hidden space-y-4 animate-fade-up">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="pg-lang-select" class="text-xs font-semibold text-slate-500">Dil:</label>
+              <select id="pg-lang-select" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="javascript">JavaScript (Canlı)</option>
+                <option value="typescript">TypeScript (Canlı)</option>
+                <option value="python">Python (Yorumlayıcı)</option>
+                <option value="html">HTML / CSS / JS (Önizleme)</option>
+                <option value="sql">SQL (Mini Veritabanı)</option>
+                <option value="java">Java</option>
+                <option value="cpp">C / C++</option>
+                <option value="csharp">C# (.NET)</option>
+                <option value="go">Go (Golang)</option>
+                <option value="rust">Rust</option>
+                <option value="php">PHP</option>
+                <option value="swift">Swift</option>
+                <option value="kotlin">Kotlin</option>
+                <option value="ruby">Ruby</option>
+                <option value="bash">Bash (Shell)</option>
+              </select>
+
+              <label for="pg-template-select" class="text-xs font-semibold text-slate-500 ml-2">Şablon:</label>
+              <select id="pg-template-select" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">Hazır Örnek Seç...</option>
+                <option value="js-hello">JS: Merhaba &amp; Döngü</option>
+                <option value="js-array">JS: Dizi Filtreleme</option>
+                <option value="py-loop">Python: Çarpım Tablosu</option>
+                <option value="py-func">Python: Fonksiyon &amp; Liste</option>
+                <option value="html-card">HTML/CSS: Profil Kartı</option>
+                <option value="html-counter">HTML/JS: Etkileşimli Sayaç</option>
+                <option value="ts-user">TypeScript: Tip Güvenli Arayüz</option>
+                <option value="sql-select">SQL: Öğrenci Sorgula</option>
+                <option value="java-hello">Java: Sınıf &amp; Yazdırma</option>
+                <option value="cpp-hello">C++: Merhaba &amp; Değişken</option>
+                <option value="go-hello">Go: Paket &amp; Fonksiyon</option>
+                <option value="rust-hello">Rust: Güvenli Değişken</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="pg-clear-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Temizle</button>
+              <button id="pg-run-btn" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1.5 shadow">
+                <i data-lucide="play" class="w-4 h-4"></i> Kodu Çalıştır
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Editor -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col h-[420px]">
+              <div class="px-4 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> editor</span>
+                <span>Tab tuşu 2 boşluk ekler</span>
+              </div>
+              <textarea id="pg-editor" spellcheck="false" class="code-editor flex-1 w-full bg-slate-950 text-slate-100 p-4 text-sm resize-none focus:outline-none custom-scrollbar leading-relaxed" placeholder="Kodunu buraya yaz..."></textarea>
+            </div>
+
+            <!-- Output / Preview -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col h-[420px]">
+              <div class="px-4 py-2 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs font-semibold">
+                <span id="pg-output-label" class="flex items-center gap-1.5"><i data-lucide="terminal" class="w-3.5 h-3.5 text-emerald-500"></i> Konsol Çıktısı</span>
+                <span id="pg-exec-time" class="text-slate-500 font-normal">Hazır</span>
+              </div>
+              <div id="pg-console" class="flex-1 p-4 font-mono text-xs sm:text-sm overflow-y-auto custom-scrollbar space-y-1.5 bg-slate-50 dark:bg-slate-950/60">
+                <div class="text-slate-400 italic">Çıktıyı görmek için "Kodu Çalıştır" butonuna bas.</div>
+              </div>
+              <iframe id="pg-preview-frame" title="HTML Önizleme" sandbox="allow-scripts" class="hidden flex-1 w-full bg-white border-0"></iframe>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. CHALLENGES VIEW -->
+        <section id="view-challenges" class="tab-view hidden space-y-5 animate-fade-up">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-4 space-y-2.5" id="challenge-list"></div>
+
+            <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+                <div>
+                  <span id="ch-difficulty" class="inline-block text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 mb-1">Kolay</span>
+                  <h2 id="ch-title" class="text-xl font-extrabold">Görev Başlığı</h2>
+                </div>
+                <span id="ch-xp-reward" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/10 text-amber-500">+50 XP</span>
+              </div>
+
+              <p id="ch-desc" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+
+              <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                <div class="px-4 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+                  <span class="text-xs font-mono text-slate-400">solution.js</span>
+                  <div class="flex gap-2">
+                    <button id="ch-hint-btn" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-400 transition">İpucu Göster</button>
+                    <button id="ch-reset-code-btn" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Sıfırla</button>
+                  </div>
+                </div>
+                <textarea id="ch-editor" spellcheck="false" class="code-editor w-full h-44 bg-slate-950 text-slate-100 p-4 text-sm resize-none focus:outline-none custom-scrollbar"></textarea>
+              </div>
+
+              <div id="ch-hint-box" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/20 p-3 text-xs text-amber-700 dark:text-amber-300"></div>
+
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-slate-500">Fonksiyon adını değiştirmeden çözümünü yaz.</span>
+                <button id="ch-run-tests-btn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition flex items-center gap-2 shadow">
+                  <i data-lucide="flask-conical" class="w-4 h-4"></i> Testleri Çalıştır
+                </button>
+              </div>
+
+              <div id="ch-test-results" class="space-y-2 pt-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. QUIZ & FLASHCARDS VIEW -->
+        <section id="view-quiz" class="tab-view hidden space-y-5 animate-fade-up">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex p-1 rounded-xl bg-slate-200 dark:bg-slate-800">
+              <button id="mode-quiz-btn" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition bg-white dark:bg-slate-900 shadow-sm">Çoktan Seçmeli Quiz</button>
+              <button id="mode-cards-btn" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition text-slate-600 dark:text-slate-400">Bilgi Kartları (Flashcards)</button>
+            </div>
+            <div id="quiz-score-pill" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+              Seri: <span id="quiz-streak">0</span> 🔥
+            </div>
+          </div>
+
+          <!-- Quiz Panel -->
+          <div id="panel-quiz" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-3xl mx-auto space-y-5">
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span id="quiz-category" class="font-bold uppercase tracking-wider text-indigo-500">Kategori</span>
+              <span id="quiz-progress">Soru 1 / 10</span>
+            </div>
+            <h3 id="quiz-question" class="text-lg sm:text-xl font-bold leading-snug"></h3>
+            <pre id="quiz-code" class="hidden p-3.5 rounded-xl bg-slate-950 text-slate-100 text-xs sm:text-sm font-mono overflow-x-auto"></pre>
+            <div id="quiz-options" class="grid grid-cols-1 gap-2.5"></div>
+            <div id="quiz-explanation" class="hidden rounded-xl p-4 text-sm border"></div>
+            <div class="flex justify-end">
+              <button id="quiz-next-btn" class="hidden px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Sonraki Soru →</button>
+            </div>
+          </div>
+
+          <!-- Flashcards Panel -->
+          <div id="panel-cards" class="hidden max-w-xl mx-auto space-y-4">
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span id="card-counter">Kart 1 / 8</span>
+              <span>Çevirmek için karta tıkla</span>
+            </div>
+            <div id="flashcard-wrapper" class="perspective-1000 cursor-pointer h-64">
+              <div id="flashcard-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+                <!-- Front -->
+                <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 border-2 border-indigo-500/30 rounded-2xl p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                  <span class="text-xs font-bold uppercase tracking-wider text-indigo-500 mb-2">Kavram</span>
+                  <h3 id="card-front-title" class="text-2xl font-extrabold mb-2"></h3>
+                  <p class="text-xs text-slate-400">Cevabı görmek için dokun</p>
+                </div>
+                <!-- Back -->
+                <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-2xl p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                  <span class="text-xs font-bold uppercase tracking-wider text-indigo-200 mb-2">Açıklama &amp; Örnek</span>
+                  <p id="card-back-desc" class="text-sm sm:text-base font-medium leading-relaxed mb-3"></p>
+                  <code id="card-back-code" class="text-xs bg-black/30 px-3 py-1.5 rounded-lg font-mono"></code>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <button id="card-prev-btn" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-medium transition">← Önceki</button>
+              <button id="card-flip-btn" class="px-4 py-2 rounded-xl bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/20 text-sm font-semibold transition">Kartı Çevir</button>
+              <button id="card-next-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Sonraki →</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. ALGORITHM VISUALIZER VIEW -->
+        <section id="view-visualizer" class="tab-view hidden space-y-5 animate-fade-up">
+          <div class="inline-flex p-1 rounded-xl bg-slate-200 dark:bg-slate-800 flex-wrap gap-1">
+            <button id="viz-tab-sort" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 shadow-sm transition">Sıralama</button>
+            <button id="viz-tab-ds" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 transition">Stack &amp; Queue</button>
+            <button id="viz-tab-bsearch" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 transition">İkili Arama (Binary Search)</button>
+          </div>
+          <div id="viz-sort-controls" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+              <select id="viz-algo-select" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+                <option value="bubble">Bubble Sort (Kabarcık Sıralama)</option>
+                <option value="selection">Selection Sort (Seçmeli Sıralama)</option>
+                <option value="insertion">Insertion Sort (Eklemeli Sıralama)</option>
+              </select>
+              <div class="flex items-center gap-2 text-xs">
+                <label for="viz-size" class="font-medium text-slate-500">Boyut:</label>
+                <input id="viz-size" type="range" min="8" max="32" value="18" class="accent-indigo-600" />
+                <span id="viz-size-val" class="font-mono w-5">18</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <label for="viz-speed" class="font-medium text-slate-500">Hız:</label>
+                <input id="viz-speed" type="range" min="20" max="300" value="120" class="accent-indigo-600" />
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="viz-shuffle-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Karıştır
+              </button>
+              <button id="viz-start-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i> Başlat
+              </button>
+            </div>
+          </div>
+
+          <div id="viz-sort-stage" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs">
+              <div class="flex items-center gap-4">
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-500 inline-block"></span> Normal</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> Karşılaştırılan</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Sıralı</span>
+              </div>
+              <div class="font-mono text-slate-500">
+                Karşılaştırma: <strong id="viz-comparisons" class="text-slate-900 dark:text-white">0</strong> | Değişim: <strong id="viz-swaps" class="text-slate-900 dark:text-white">0</strong>
+              </div>
+            </div>
+            <div id="viz-bars" class="h-64 flex items-end justify-center gap-1 sm:gap-1.5 pt-4 border-t border-slate-100 dark:border-slate-800"></div>
+            <p id="viz-info" class="mt-4 text-xs sm:text-sm text-slate-600 dark:text-slate-400"></p>
+          </div>
+
+          <!-- Stack & Queue Panel -->
+          <div id="viz-panel-ds" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="ds-value-input" type="text" placeholder="Değer (ör: 42)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm w-36 focus:outline-none" />
+              <button id="ds-push-btn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Ekle (Push / Enqueue)</button>
+              <button id="ds-pop-stack-btn" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold">Stack Çıkar (LIFO)</button>
+              <button id="ds-pop-queue-btn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Queue Çıkar (FIFO)</button>
+            </div>
+            <div id="ds-items" class="flex flex-wrap items-center gap-2 min-h-[72px] p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800"></div>
+            <p id="ds-log" class="text-xs text-slate-500">Stack'te son eklenen, Queue'da ilk eklenen çıkar.</p>
+          </div>
+
+          <!-- Binary Search Panel -->
+          <div id="viz-panel-bsearch" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="bs-target-input" class="text-xs font-semibold text-slate-500">Aranan Sayı:</label>
+              <input id="bs-target-input" type="number" value="23" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm w-24" />
+              <button id="bs-run-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">İkili Arama Başlat</button>
+            </div>
+            <div id="bs-boxes" class="flex flex-wrap gap-2"></div>
+            <p id="bs-status" class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">Sıralı dizide ortadaki elemana bakarak her adımda arama alanını yarıya indirir.</p>
+          </div>
+        </section>
+
+        <!-- 7. GLOSSARY & CHEATSHEET VIEW -->
+        <section id="view-glossary" class="tab-view hidden space-y-5 animate-fade-up">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="relative flex-1 min-w-[220px]">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="glossary-search" type="text" placeholder="Kavram, komut veya dil ara (örn: döngü, array, flex)..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="glossary-filters">
+              <button data-cat="all" class="g-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white">Tümü</button>
+              <button data-cat="Python" class="g-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Python</button>
+              <button data-cat="JavaScript" class="g-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">JavaScript</button>
+              <button data-cat="Web" class="g-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">HTML/CSS</button>
+              <button data-cat="Sistem" class="g-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Java/C++/Go/Rust</button>
+              <button data-cat="Veri" class="g-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">SQL &amp; Mobil</button>
+              <button data-cat="Kavram" class="g-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800">Temel Kavramlar</button>
+            </div>
+          </div>
+          <div id="glossary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- 8. SMART MENTOR VIEW -->
+        <section id="view-mentor" class="tab-view hidden space-y-4 animate-fade-up">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden flex flex-col h-[520px] max-w-4xl mx-auto">
+            <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+                  <i data-lucide="bot" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-sm">KodRehberi Asistanı</h3>
+                  <p class="text-xs text-emerald-500 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Çevrimiçi • Hızlı Yardım</p>
+                </div>
+              </div>
+              <button id="mentor-clear-btn" class="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">Sohbeti Temizle</button>
+            </div>
+
+            <div id="mentor-messages" class="flex-1 p-4 overflow-y-auto custom-scrollbar space-y-3 bg-slate-50 dark:bg-slate-950/50"></div>
+
+            <!-- Quick Prompts -->
+            <div class="px-4 py-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5 bg-white dark:bg-slate-900">
+              <button class="mentor-quick text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/10 hover:text-indigo-500 transition">Hangi dilden başlamalıyım?</button>
+              <button class="mentor-quick text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/10 hover:text-indigo-500 transition">Döngüler nasıl çalışır?</button>
+              <button class="mentor-quick text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/10 hover:text-indigo-500 transition">Web geliştirme yol haritası</button>
+              <button class="mentor-quick text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/10 hover:text-indigo-500 transition">Hata ayıklama (Debug) ipuçları</button>
+            </div>
+
+            <form id="mentor-form" class="p-3 border-t border-slate-200 dark:border-slate-800 flex gap-2 bg-white dark:bg-slate-900">
+              <input id="mentor-input" type="text" placeholder="Bir yazılım sorusu sor (örn: fonksiyon nedir, api, git)..." class="flex-1 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition flex items-center gap-1.5">
+                <span>Gönder</span>
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 9. BUG HUNT VIEW -->
+        <section id="view-bughunt" class="tab-view hidden space-y-5 animate-fade-up">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-4 space-y-2.5" id="bughunt-list"></div>
+            <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <div>
+                  <span id="bh-lang-badge" class="inline-block text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-500 mb-1">JavaScript</span>
+                  <h2 id="bh-title" class="text-xl font-extrabold">Hata Avı</h2>
+                </div>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/10 text-amber-500">+35 XP</span>
+              </div>
+              <p id="bh-desc" class="text-sm text-slate-600 dark:text-slate-300"></p>
+              <textarea id="bh-editor" spellcheck="false" class="code-editor w-full h-40 bg-slate-950 text-slate-100 p-4 rounded-xl border border-slate-800 text-sm resize-none focus:outline-none"></textarea>
+              <div class="flex items-center justify-between gap-2">
+                <button id="bh-reset-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Bozuk Koda Dön</button>
+                <button id="bh-check-btn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center gap-1.5">
+                  <i data-lucide="check-circle" class="w-4 h-4"></i> Düzeltmeyi Kontrol Et
+                </button>
+              </div>
+              <div id="bh-feedback" class="hidden p-3 rounded-xl text-xs font-semibold border"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. MINI PROJECTS VIEW -->
+        <section id="view-projects" class="tab-view hidden space-y-5 animate-fade-up">
+          <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // ===================== DATA =====================
+    const TRACKS = [
+      {
+        id: 'python',
+        name: 'Python Temelleri',
+        icon: 'cpu',
+        color: 'text-sky-500',
+        bg: 'bg-sky-500/10',
+        desc: 'Okunabilir, güçlü ve yapay zekadan web’e her alanda kullanılan dil.',
+        lessons: [
+          {
+            id: 'py-1',
+            title: 'Değişkenler ve Veri Tipleri',
+            body: 'Python’da değişken oluşturmak için tür belirtmene gerek yoktur. Bir isme değer atadığında Python onun metin (str), tam sayı (int), ondalıklı sayı (float) veya mantıksal değer (bool) olduğunu otomatik anlar.',
+            lang: 'python',
+            code: 'isim = "Ahmet"\nyas = 21\noyun_puani = 94.5\naktif_mi = True\n\nprint("Merhaba", isim)\nprint("Yaş:", yas, "Puan:", oyun_puani)',
+            tip: 'Değişken isimlerinde Türkçe karakter veya boşluk yerine alt çizgi (snake_case) kullanmak en iyi pratiktir.',
+            checkQ: 'Python’da metin tutan veri tipinin adı nedir?',
+            checkOpts: ['int', 'str', 'bool', 'float'],
+            checkAns: 1
+          },
+          {
+            id: 'py-2',
+            title: 'Koşul İfadeleri (if / elif / else)',
+            body: 'Programların karar vermesini sağlamak için koşul blokları kullanırız. Python’da kod blokları süslü parantez yerine girinti (boşluk) ile belirlenir.',
+            lang: 'python',
+            code: 'not_ort = 82\n\nif not_ort >= 85:\n    print("Takdir Belgesi!")\nelif not_ort >= 70:\n    print("Teşekkür Belgesi!")\nelse:\n    print("Biraz daha gayret!")',
+            tip: 'Koşul satırlarının sonuna mutlaka iki nokta üst üste (:) koymayı unutma.',
+            checkQ: 'Birden fazla koşulu sırayla kontrol etmek için hangisi kullanılır?',
+            checkOpts: ['elseif', 'elif', 'switch', 'when'],
+            checkAns: 1
+          },
+          {
+            id: 'py-3',
+            title: 'Döngüler (for ve range)',
+            body: 'Aynı işlemi defalarca tekrarlamak yerine döngü kurarız. range(1, 6) ifadesi 1’den başlayıp 5’e kadar (6 hariç) sayılar üretir.',
+            lang: 'python',
+            code: 'for i in range(1, 6):\n    print("Adım:", i, "Karesi:", i * i)',
+            tip: 'range(baslangic, bitis) fonksiyonunda bitiş sayısı dahil edilmez!',
+            checkQ: 'range(0, 4) hangi sayıları üretir?',
+            checkOpts: ['1, 2, 3, 4', '0, 1, 2, 3', '0, 1, 2, 3, 4', '1, 2, 3'],
+            checkAns: 1
+          },
+          {
+            id: 'py-4',
+            title: 'Fonksiyonlar (def)',
+            body: 'Tekrar kullanılabilir kod bloklarına fonksiyon denir. def anahtar kelimesi ile tanımlanır ve parametre alabilirler.',
+            lang: 'python',
+            code: 'def selamla(ad):\n    print("Hoş geldin,", ad)\n\nselamla("Zeynep")\nselamla("Mert")',
+            tip: 'Bir fonksiyon tek bir işi iyi yapmalıdır; karmaşık işleri küçük fonksiyonlara böl.',
+            checkQ: 'Python’da fonksiyon tanımlamak için hangi kelime kullanılır?',
+            checkOpts: ['function', 'func', 'def', 'fn'],
+            checkAns: 2
+          }
+        ]
+      },
+      {
+        id: 'javascript',
+        name: 'Modern JavaScript',
+        icon: 'braces',
+        color: 'text-amber-500',
+        bg: 'bg-amber-500/10',
+        desc: 'Web sayfalarına hayat veren, tarayıcıda ve sunucuda çalışan dil.',
+        lessons: [
+          {
+            id: 'js-1',
+            title: 'let, const ve Template Literals',
+            body: 'Modern JavaScript’te değişmeyecek değerler için const, sonradan güncellenecek değerler için let kullanılır. Ters tırnak (`) ile metin içine doğrudan değişken gömebilirsin.',
+            lang: 'javascript',
+            code: 'const dil = "JavaScript";\nlet seviye = 1;\nseviye += 1;\n\nconsole.log(`${dil} öğreniyorum! Seviye: ${seviye}`);',
+            tip: 'Varsayılan olarak her zaman const kullan; sadece değeri değişecekse let tercih et.',
+            checkQ: 'Değeri sonradan değiştirilemeyen değişken hangisiyle tanımlanır?',
+            checkOpts: ['var', 'let', 'const', 'static'],
+            checkAns: 2
+          },
+          {
+            id: 'js-2',
+            title: 'Diziler (Arrays) ve map / filter',
+            body: 'Diziler birden çok veriyi sıralı şekilde saklar. filter() şarta uyan elemanları seçer, map() ise her elemanı dönüştürerek yeni bir dizi üretir.',
+            lang: 'javascript',
+            code: 'const sayilar = [12, 5, 28, 3, 19];\nconst buyukler = sayilar.filter(s => s > 10);\nconst ikiKat = buyukler.map(s => s * 2);\n\nconsole.log("Büyükler:", buyukler);\nconsole.log("İki katı:", ikiKat);',
+            tip: 'map() ve filter() orijinal diziyi bozmaz, her zaman yeni bir dizi döndürür.',
+            checkQ: 'Bir diziden sadece çift sayıları ayıklamak için hangi metot en uygundur?',
+            checkOpts: ['map()', 'filter()', 'push()', 'join()'],
+            checkAns: 1
+          },
+          {
+            id: 'js-3',
+            title: 'Nesneler (Objects) ve Destructuring',
+            body: 'Nesneler anahtar-değer (key-value) çiftleriyle gerçek dünya varlıklarını modeller. Destructuring ile içindeki alanları tek satırda çıkarabilirsin.',
+            lang: 'javascript',
+            code: 'const kullanici = {\n  ad: "Elif",\n  rol: "Geliştirici",\n  puan: 420\n};\n\nconst { ad, rol } = kullanici;\nconsole.log(`${ad} bir ${rol}`);',
+            tip: 'JSON veri formatı JavaScript nesneleriyle neredeyse birebir aynı yapıdadır.',
+            checkQ: 'Nesnelerden veri çekerken hangi sembol kullanılır?',
+            checkOpts: ['Nokta (.) veya köşeli parantez', 'Sadece # işareti', 'Sadece @ işareti', 'Yüzde (%)'],
+            checkAns: 0
+          },
+          {
+            id: 'js-4',
+            title: 'Ok Fonksiyonları (Arrow Functions)',
+            body: 'ES6 ile gelen ok fonksiyonları (=>) fonksiyon yazımını çok daha kısa ve okunabilir hale getirir.',
+            lang: 'javascript',
+            code: 'const kareAl = (x) => x * x;\nconst topla = (a, b) => a + b;\n\nconsole.log("5’in karesi:", kareAl(5));\nconsole.log("Toplam:", topla(14, 26));',
+            tip: 'Tek satırlık ok fonksiyonlarında return yazmana gerek kalmaz, sonuç otomatik döner.',
+            checkQ: 'Tek parametreli ok fonksiyonunda hangisi doğrudur?',
+            checkOpts: ['x => x * 2', 'x -> x * 2', 'def x => x * 2', 'func(x) => x * 2'],
+            checkAns: 0
+          }
+        ]
+      },
+      {
+        id: 'web',
+        name: 'HTML & CSS Tasarım',
+        icon: 'layout',
+        color: 'text-rose-500',
+        bg: 'bg-rose-500/10',
+        desc: 'Modern web arayüzlerinin iskeleti (HTML) ve görsel stili (CSS).',
+        lessons: [
+          {
+            id: 'web-1',
+            title: 'Semantik HTML Etiketleri',
+            body: 'Anlamlı etiketler (<header>, <main>, <article>, <footer>) hem erişilebilirliği hem de SEO’yu güçlendirir. Her şeyi <div> içine koymak yerine uygun etiketi seç.',
+            lang: 'html',
+            code: '<article style="font-family:sans-serif; padding:16px; border:1px solid #cbd5e1; border-radius:12px;">\n  <h2 style="margin:0 0 8px; color:#4f46e5;">Semantik Web</h2>\n  <p style="margin:0; color:#475569;">Doğru etiketler kodu okunabilir kılar.</p>\n</article>',
+            tip: 'Sayfada ana başlık için genellikle tek bir <h1> etiketi kullanmak iyi bir standarttır.',
+            checkQ: 'Hangisi semantik (anlamlı) bir HTML5 etiketidir?',
+            checkOpts: ['<div>', '<span>', '<article>', '<font>'],
+            checkAns: 2
+          },
+          {
+            id: 'web-2',
+            title: 'Flexbox ile Hizalama',
+            body: 'display: flex özelliği elemanları yatay veya dikey eksende zahmetsizce hizalamanı sağlar. justify-content ana ekseni, align-items çapraz ekseni kontrol eder.',
+            lang: 'html',
+            code: '<div style="display:flex; gap:12px; justify-content:center; align-items:center; height:120px; background:#f1f5f9; border-radius:12px;">\n  <div style="padding:12px 20px; background:#6366f1; color:white; border-radius:8px;">Kutu 1</div>\n  <div style="padding:12px 20px; background:#8b5cf6; color:white; border-radius:8px;">Kutu 2</div>\n</div>',
+            tip: 'Elemanlar arası boşluk bırakmak için margin yerine modern gap özelliğini kullan.',
+            checkQ: 'Flexbox’ta elemanları yatayda ortalamak için hangisi kullanılır?',
+            checkOpts: ['justify-content: center', 'text-align: middle', 'float: center', 'position: center'],
+            checkAns: 0
+          },
+          {
+            id: 'web-3',
+            title: 'CSS Grid Sistemi',
+            body: 'İki boyutlu (satır ve sütun) düzenler kurmak için CSS Grid harikadır. grid-template-columns ile sütun sayılarını kolayca belirlersin.',
+            lang: 'html',
+            code: '<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; font-family:sans-serif;">\n  <div style="background:#e0e7ff; padding:16px; border-radius:8px; text-align:center;">1</div>\n  <div style="background:#e0e7ff; padding:16px; border-radius:8px; text-align:center;">2</div>\n  <div style="background:#e0e7ff; padding:16px; border-radius:8px; text-align:center;">3</div>\n</div>',
+            tip: '1fr birimi, mevcut boş alanın eşit bir parçasını temsil eder.',
+            checkQ: 'Tek boyutlu hizalama için Flexbox, iki boyutlu ızgara için hangisi idealdir?',
+            checkOpts: ['Float', 'CSS Grid', 'Table', 'Inline'],
+            checkAns: 1
+          },
+          {
+            id: 'web-4',
+            title: 'Etkileşimli Buton & Hover',
+            body: 'CSS transition ve JS olay dinleyicileriyle kullanıcıya anlık geri bildirim veren arayüzler tasarlayabilirsin.',
+            lang: 'html',
+            code: '<button onclick="this.innerText=\'Tıklandı! 🎉\'" style="padding:12px 24px; border:none; border-radius:10px; background:#4f46e5; color:white; font-weight:bold; cursor:pointer;">\n  Bana Tıkla\n</button>',
+            tip: 'Butonlarda cursor: pointer kullanmak tıklanabilir olduğunu kullanıcıya hissettirir.',
+            checkQ: 'Kullanıcı fareyle üzerine geldiğinde stil değiştirmek için hangi sözde sınıf kullanılır?',
+            checkOpts: [':click', ':hover', ':active-link', ':over'],
+            checkAns: 1
+          }
+        ]
+      },
+      {
+        id: 'algo',
+        name: 'Algoritma & Mantık',
+        icon: 'git-branch',
+        color: 'text-emerald-500',
+        bg: 'bg-emerald-500/10',
+        desc: 'Problem çözme sanatı, zaman karmaşıklığı ve temel veri yapıları.',
+        lessons: [
+          {
+            id: 'alg-1',
+            title: 'Algoritma Nedir?',
+            body: 'Algoritma, bir problemi çözmek için izlenen açık, sonlu ve sıralı adımlar bütünüdür. İyi bir algoritma hem doğru sonucu verir hem de az kaynak tüketir.',
+            lang: 'javascript',
+            code: '// 1’den N’e kadar sayıların toplamı (Gauss Formülü)\nfunction hizliToplam(n) {\n  return (n * (n + 1)) / 2;\n}\nconsole.log("1..100 Toplamı:", hizliToplam(100));',
+            tip: 'Döngüyle 100 adım atmak yerine matematiksel formülle tek adımda O(1) sürede çözebilirsin.',
+            checkQ: 'Gauss formülüyle 1’den N’e kadar toplamanın zaman karmaşıklığı nedir?',
+            checkOpts: ['O(n)', 'O(n²)', 'O(1)', 'O(log n)'],
+            checkAns: 2
+          },
+          {
+            id: 'alg-2',
+            title: 'Big-O Notasyonu',
+            body: 'Big-O, veri boyutu (n) büyüdükçe algoritmanın çalışma süresinin nasıl arttığını ölçer. O(1) sabit, O(log n) logaritmik, O(n) doğrusal, O(n²) kareseldir.',
+            lang: 'javascript',
+            code: 'const liste = [10, 20, 30, 40, 50];\n// O(1) - İndeksle doğrudan erişim\nconsole.log("İlk eleman:", liste[0]);\n\n// O(n) - Tüm listeyi gezme\nfor (let x of liste) {\n  console.log("Eleman:", x);\n}',
+            tip: 'İç içe iki döngü genellikle O(n²) karmaşıklığa yol açar; büyük veride yavaşlar.',
+            checkQ: 'Sıralı bir dizide İkili Arama (Binary Search) karmaşıklığı nedir?',
+            checkOpts: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+            checkAns: 1
+          },
+          {
+            id: 'alg-3',
+            title: 'Stack (Yığın) ve Queue (Kuyruk)',
+            body: 'Stack LIFO (Son Giren İlk Çıkar — tabak yığını gibi), Queue ise FIFO (İlk Giren İlk Çıkar — market sırası gibi) prensibiyle çalışır.',
+            lang: 'javascript',
+            code: 'const yigin = [];\nyigin.push("Sayfa 1");\nyigin.push("Sayfa 2");\nconsole.log("Geri dönülen:", yigin.pop()); // Sayfa 2\nconsole.log("Kalan:", yigin);',
+            tip: 'Tarayıcının "Geri" butonu ve editördeki Ctrl+Z (Geri Al) özelliği Stack kullanır!',
+            checkQ: 'İlk giren elemanın ilk çıktığı (FIFO) veri yapısı hangisidir?',
+            checkOpts: ['Stack (Yığın)', 'Queue (Kuyruk)', 'Tree (Ağaç)', 'Graph (Graf)'],
+            checkAns: 1
+          },
+          {
+            id: 'alg-4',
+            title: 'Özyineleme (Recursion)',
+            body: 'Bir fonksiyonun kendi kendini çağırmasına özyineleme denir. Sonsuz döngüye girmemek için mutlaka bir durma koşulu (base case) olmalıdır.',
+            lang: 'javascript',
+            code: 'function faktoriyel(n) {\n  if (n <= 1) return 1;\n  return n * faktoriyel(n - 1);\n}\nconsole.log("5! =", faktoriyel(5));',
+            tip: 'Her özyinelemeli fonksiyonda en az bir "base case" (durma şartı) bulunmalıdır.',
+            checkQ: 'Recursion’da sonsuz döngüyü engelleyen şarta ne denir?',
+            checkOpts: ['Loop case', 'Base case', 'Null case', 'Break case'],
+            checkAns: 1
+          }
+        ]
+      },
+      {
+        id: 'typescript',
+        name: 'TypeScript',
+        icon: 'shield-check',
+        color: 'text-blue-500',
+        bg: 'bg-blue-500/10',
+        desc: 'JavaScript’e statik tip güvenliği ekleyen kurumsal standart dil.',
+        lessons: [
+          {
+            id: 'ts-1',
+            title: 'Temel Tipler ve Tip Çıkarımı',
+            body: 'TypeScript, değişkenlere string, number, boolean gibi tipler vererek hataları daha kodu çalıştırmadan yakalar.',
+            lang: 'typescript',
+            code: 'let ad: string = "Deniz";\nlet yas: number = 24;\nlet aktif: boolean = true;\nconsole.log(ad, yas, aktif);',
+            tip: 'Tip hatalarını derleme aşamasında yakalamak büyük projelerde hayat kurtarır.',
+            checkQ: 'TypeScript’te metin tipi nasıl yazılır?',
+            checkOpts: ['text', 'str', 'string', 'varchar'],
+            checkAns: 2
+          },
+          {
+            id: 'ts-2',
+            title: 'Interface ve Type Tanımları',
+            body: 'Nesnelerin şemasını belirlemek için interface veya type anahtar kelimelerini kullanırız.',
+            lang: 'typescript',
+            code: 'interface Kullanici {\n  ad: string;\n  puan: number;\n}\nconst u = { ad: "Kaan", puan: 95 };\nconsole.log(u.ad, u.puan);',
+            tip: 'API’den gelen verileri interface ile modellemek otomatik tamamlama sağlar.',
+            checkQ: 'Nesne şeması tanımlamak için en yaygın kullanılan yapı hangisidir?',
+            checkOpts: ['interface', 'classmap', 'struct', 'schema'],
+            checkAns: 0
+          }
+        ]
+      },
+      {
+        id: 'java',
+        name: 'Java & OOP',
+        icon: 'coffee',
+        color: 'text-orange-500',
+        bg: 'bg-orange-500/10',
+        desc: 'Kurumsal sistemlerin, Android’in ve nesne yönelimli programlamanın temeli.',
+        lessons: [
+          {
+            id: 'java-1',
+            title: 'Sınıf Yapısı ve main Metodu',
+            body: 'Java’da her kod bir sınıf (class) içinde yaşar ve program public static void main metoduyla başlar.',
+            lang: 'java',
+            code: 'public class Merhaba {\n  public static void main(String[] args) {\n    String dil = "Java";\n    System.out.println("Merhaba " + dil);\n  }\n}',
+            tip: 'Java’da her ifadenin sonuna noktalı virgül (;) koymak zorunludur.',
+            checkQ: 'Java’da ekrana satır yazdırmak için hangisi kullanılır?',
+            checkOpts: ['print()', 'console.log()', 'System.out.println()', 'echo'],
+            checkAns: 2
+          },
+          {
+            id: 'java-2',
+            title: 'Değişkenler ve Döngüler',
+            body: 'Java güçlü tipli bir dildir: int, double, boolean ve String gibi tipler açıkça yazılır.',
+            lang: 'java',
+            code: 'int sayi = 10;\ndouble oran = 3.14;\nSystem.out.println("Sayı: " + sayi);\nSystem.out.println("Oran: " + oran);',
+            tip: 'Metinleri karşılaştırırken == yerine .equals() metodunu kullan.',
+            checkQ: 'Java’da ondalıklı sayı tutmak için yaygın kullanılan tip hangisidir?',
+            checkOpts: ['int', 'double', 'char', 'boolean'],
+            checkAns: 1
+          }
+        ]
+      },
+      {
+        id: 'cpp',
+        name: 'C & C++',
+        icon: 'cpu',
+        color: 'text-cyan-500',
+        bg: 'bg-cyan-500/10',
+        desc: 'Yüksek performanslı sistemler, oyun motorları ve gömülü yazılımlar.',
+        lessons: [
+          {
+            id: 'cpp-1',
+            title: 'C++ Temelleri ve cout',
+            body: 'C++ hem düşük seviyeli bellek kontrolü hem de nesne yönelimli programlama sunar. std::cout ile çıktı veririz.',
+            lang: 'cpp',
+            code: '#include <iostream>\nusing namespace std;\nint main() {\n  int hiz = 120;\n  cout << "C++ Hız: " << hiz << endl;\n  return 0;\n}',
+            tip: 'Oyun motorları (Unreal Engine) ve tarayıcı çekirdekleri C++ ile yazılır.',
+            checkQ: 'C++’ta ekrana veri yazdırmak için hangi akış nesnesi kullanılır?',
+            checkOpts: ['cin', 'cout', 'printf', 'print'],
+            checkAns: 1
+          },
+          {
+            id: 'cpp-2',
+            title: 'Pointer (İşaretçi) Mantığı',
+            body: 'Pointer’lar bir değerin kendisini değil, bellekteki (RAM) adresini tutar. & operatörü adres alır, * operatörü adresteki değere erişir.',
+            lang: 'cpp',
+            code: 'int x = 42;\nint* ptr = &x;\ncout << "Değer: " << *ptr << endl;',
+            tip: 'Modern C++’ta bellek sızıntılarını önlemek için unique_ptr gibi akıllı işaretçiler tercih edilir.',
+            checkQ: 'Bir değişkenin bellek adresini almak için hangi operatör kullanılır?',
+            checkOpts: ['*', '&', '@', '#'],
+            checkAns: 1
+          }
+        ]
+      },
+      {
+        id: 'csharp',
+        name: 'C# (.NET)',
+        icon: 'layers',
+        color: 'text-purple-500',
+        bg: 'bg-purple-500/10',
+        desc: 'Unity oyun geliştirme, masaüstü ve kurumsal web servislerinin yıldızı.',
+        lessons: [
+          {
+            id: 'cs-1',
+            title: 'C# Sözdizimi ve Console.WriteLine',
+            body: 'C#, Microsoft tarafından geliştirilen modern, tip güvenli ve Unity ile oyun geliştirmede kullanılan çok yönlü bir dildir.',
+            lang: 'csharp',
+            code: 'string oyun = "Uzay Macerası";\nint seviye = 3;\nConsole.WriteLine($"Oyun: {oyun} - Seviye {seviye}");',
+            tip: 'C#’ta $ işaretiyle metin içine doğrudan değişken yerleştirebilirsin.',
+            checkQ: 'C# en çok hangi popüler oyun motorunda kullanılır?',
+            checkOpts: ['Unreal Engine', 'Unity', 'Godot (sadece GDScript)', 'Roblox'],
+            checkAns: 1
+          }
+        ]
+      },
+      {
+        id: 'go',
+        name: 'Go (Golang)',
+        icon: 'wind',
+        color: 'text-teal-500',
+        bg: 'bg-teal-500/10',
+        desc: 'Google tarafından geliştirilen sade, hızlı ve eşzamanlı (concurrent) dil.',
+        lessons: [
+          {
+            id: 'go-1',
+            title: 'Paketler ve Kısa Değişken Tanımı',
+            body: 'Go’da := operatörü ile değişkenin tipini belirtmeden tanımlama yapabilirsin. fmt.Println ile çıktı alınır.',
+            lang: 'go',
+            code: 'package main\nimport "fmt"\nfunc main() {\n  mesaj := "Go çok hızlı!"\n  fmt.Println(mesaj)\n}',
+            tip: 'Docker ve Kubernetes gibi bulut teknolojilerinin çoğu Go ile yazılmıştır.',
+            checkQ: 'Go’da tip belirtmeden hızlı değişken tanımlama operatörü hangisidir?',
+            checkOpts: ['=>', ':=', '::', '<-'],
+            checkAns: 1
+          }
+        ]
+      },
+      {
+        id: 'rust',
+        name: 'Rust',
+        icon: 'cog',
+        color: 'text-orange-600',
+        bg: 'bg-orange-600/10',
+        desc: 'Çöp toplayıcı olmadan bellek güvenliği sağlayan modern sistem dili.',
+        lessons: [
+          {
+            id: 'rust-1',
+            title: 'Sahiplik (Ownership) ve mut',
+            body: 'Rust’ta değişkenler varsayılan olarak değiştirilemez (immutable). Değiştirmek için mut anahtar kelimesi gerekir.',
+            lang: 'rust',
+            code: 'fn main() {\n  let mut puan = 10;\n  puan = 20;\n  println!("Rust Puan: {}", puan);\n}',
+            tip: 'println! sonundaki ünlem (!) onun bir fonksiyon değil, makro olduğunu gösterir.',
+            checkQ: 'Rust’ta bir değişkeni sonradan değiştirilebilir yapmak için ne eklenir?',
+            checkOpts: ['var', 'let', 'mut', 'change'],
+            checkAns: 2
+          }
+        ]
+      },
+      {
+        id: 'sql',
+        name: 'SQL (Veritabanı)',
+        icon: 'database',
+        color: 'text-indigo-500',
+        bg: 'bg-indigo-500/10',
+        desc: 'İlişkisel veritabanlarından veri sorgulama, filtreleme ve analiz dili.',
+        lessons: [
+          {
+            id: 'sql-1',
+            title: 'SELECT, FROM ve WHERE',
+            body: 'SQL ile tablolardan istediğin sütunları seçebilir, WHERE ile koşullu filtreleme yapabilirsin. Editörde dene butonuna basarak gerçek tablo üzerinde çalıştır!',
+            lang: 'sql',
+            code: 'SELECT ad, bolum, puan FROM ogrenciler WHERE puan >= 85 ORDER BY puan DESC;',
+            tip: 'Büyük tablolarda SELECT * yerine sadece ihtiyacın olan sütunları yazmak performansı artırır.',
+            checkQ: 'SQL’de sonuçları sıralamak için hangi ifade kullanılır?',
+            checkOpts: ['SORT BY', 'ORDER BY', 'GROUP BY', 'ALIGN BY'],
+            checkAns: 1
+          },
+          {
+            id: 'sql-2',
+            title: 'LIMIT ve Filtreleme',
+            body: 'Sadece en yüksek puanlı ilk 3 kaydı görmek için LIMIT kullanabilirsin.',
+            lang: 'sql',
+            code: 'SELECT ad, puan FROM ogrenciler ORDER BY puan DESC LIMIT 3;',
+            tip: 'WHERE satırları filtreler, ORDER BY ise gelen satırları sıralar.',
+            checkQ: 'Dönen satır sayısını kısıtlamak için hangisi kullanılır?',
+            checkOpts: ['TOP_ONLY', 'MAX', 'LIMIT', 'COUNT'],
+            checkAns: 2
+          }
+        ]
+      },
+      {
+        id: 'php',
+        name: 'PHP',
+        icon: 'server',
+        color: 'text-violet-500',
+        bg: 'bg-violet-500/10',
+        desc: 'Web sunucularının ve içerik yönetim sistemlerinin köklü betik dili.',
+        lessons: [
+          {
+            id: 'php-1',
+            title: '$ Değişkenleri ve echo',
+            body: 'PHP’de tüm değişkenler $ işaretiyle başlar ve echo komutuyla çıktı verilir.',
+            lang: 'php',
+            code: '<?php\n$site = "KodAkademi";\necho "Hoş geldin: " . $site;\n?>',
+            tip: 'PHP’de iki metni birleştirmek için + değil nokta (.) operatörü kullanılır.',
+            checkQ: 'PHP’de değişken isimlerinin başına hangi sembol gelir?',
+            checkOpts: ['@', '#', '$', '%'],
+            checkAns: 2
+          }
+        ]
+      },
+      {
+        id: 'mobile',
+        name: 'Swift & Kotlin (Mobil)',
+        icon: 'smartphone',
+        color: 'text-pink-500',
+        bg: 'bg-pink-500/10',
+        desc: 'iOS (Swift) ve Android (Kotlin) yerel mobil uygulama geliştirme dilleri.',
+        lessons: [
+          {
+            id: 'mob-1',
+            title: 'Swift ile iOS Temelleri',
+            body: 'Swift, Apple ekosisteminin hızlı ve güvenli dilidir. let sabit, var değişken tanımlar.',
+            lang: 'swift',
+            code: 'let platform = "iOS"\nvar surum = 18\nprint("Merhaba", platform, surum)',
+            tip: 'Swift’te Optional (?) yapısı null kaynaklı çökmeleri önler.',
+            checkQ: 'Swift’te değiştirilemeyen sabit tanımlamak için hangisi kullanılır?',
+            checkOpts: ['const', 'let', 'val', 'final'],
+            checkAns: 1
+          },
+          {
+            id: 'mob-2',
+            title: 'Kotlin ile Android Temelleri',
+            body: 'Kotlin, Google’ın resmi Android dilidir. val sabit, var değişken tanımlar.',
+            lang: 'kotlin',
+            code: 'fun main() {\n  val dil = "Kotlin"\n  println("Android ile $dil!")\n}',
+            tip: 'Kotlin, Java kütüphaneleriyle %100 uyumlu çalışır.',
+            checkQ: 'Kotlin’de değiştirilemeyen değer tanımlamak için hangi kelime kullanılır?',
+            checkOpts: ['let', 'val', 'const', 'def'],
+            checkAns: 1
+          }
+        ]
+      },
+      {
+        id: 'scripting',
+        name: 'Ruby & Bash',
+        icon: 'terminal',
+        color: 'text-lime-500',
+        bg: 'bg-lime-500/10',
+        desc: 'Üretken Ruby betikleri ve Linux/macOS Bash otomasyon komutları.',
+        lessons: [
+          {
+            id: 'scr-1',
+            title: 'Ruby ile Doğal Sözdizimi',
+            body: 'Ruby geliştirici mutluluğu odaklıdır; puts ile ekrana yazdırılır.',
+            lang: 'ruby',
+            code: 'isim = "Ruby"\nputs "Merhaba #{isim}!"',
+            tip: 'Ruby on Rails hızlı web girişimleri kurmak için çok popülerdir.',
+            checkQ: 'Ruby’de ekrana yeni satırla yazdırmak için ne kullanılır?',
+            checkOpts: ['echo', 'puts', 'cout', 'println'],
+            checkAns: 1
+          },
+          {
+            id: 'scr-2',
+            title: 'Bash Kabuk Komutları',
+            body: 'Bash ile sunucu yönetimi, dosya otomasyonu ve CI/CD betikleri yazılır.',
+            lang: 'bash',
+            code: 'PROJE="KodAkademi"\necho "Derleniyor: $PROJE"',
+            tip: 'Bash’te değişken atarken = işaretinin etrafında boşluk bırakma!',
+            checkQ: 'Bash betiğinde ekrana metin yazdırma komutu hangisidir?',
+            checkOpts: ['print', 'echo', 'write', 'log'],
+            checkAns: 1
+          }
+        ]
+      }
+    ];
+
+    const CHALLENGES = [
+      {
+        id: 'ch-sum',
+        title: 'İki Sayının Toplamı',
+        difficulty: 'Kolay',
+        xp: 40,
+        desc: 'Verilen a ve b sayılarını toplayıp döndüren topla(a, b) fonksiyonunu yaz.',
+        fnName: 'topla',
+        starter: 'function topla(a, b) {\n  // Kodunu buraya yaz\n  \n}',
+        hint: 'return a + b; yazarak sonucu döndürebilirsin.',
+        tests: [
+          { args: [3, 5], expected: 8 },
+          { args: [-2, 10], expected: 8 },
+          { args: [0, 0], expected: 0 }
+        ]
+      },
+      {
+        id: 'ch-even',
+        title: 'Çift mi Tek mi?',
+        difficulty: 'Kolay',
+        xp: 45,
+        desc: 'Verilen n sayısı çift ise true, tek ise false döndüren ciftMi(n) fonksiyonunu yaz.',
+        fnName: 'ciftMi',
+        starter: 'function ciftMi(n) {\n  // Mod (%) operatörünü kullanabilirsin\n  \n}',
+        hint: 'n % 2 === 0 ifadesi sayı çiftse true, tekse false verir.',
+        tests: [
+          { args: [4], expected: true },
+          { args: [7], expected: false },
+          { args: [0], expected: true }
+        ]
+      },
+      {
+        id: 'ch-max',
+        title: 'Dizideki En Büyük Sayı',
+        difficulty: 'Orta',
+        xp: 60,
+        desc: 'Sayılar dizisindeki en büyük sayıyı bulan enBuyuk(dizi) fonksiyonunu yaz.',
+        fnName: 'enBuyuk',
+        starter: 'function enBuyuk(dizi) {\n  // Örnek: [3, 9, 2] -> 9\n  \n}',
+        hint: 'Math.max(...dizi) veya bir döngü ile en büyük değeri takip edebilirsin.',
+        tests: [
+          { args: [[3, 9, 2, 7]], expected: 9 },
+          { args: [[-5, -1, -10]], expected: -1 },
+          { args: [[42]], expected: 42 }
+        ]
+      },
+      {
+        id: 'ch-rev',
+        title: 'Metni Ters Çevir',
+        difficulty: 'Orta',
+        xp: 60,
+        desc: 'Verilen metni tersten yazdıran tersCevir(metin) fonksiyonunu yaz.',
+        fnName: 'tersCevir',
+        starter: 'function tersCevir(metin) {\n  // Örnek: "kod" -> "dok"\n  \n}',
+        hint: 'metin.split("").reverse().join("") yöntemini deneyebilirsin.',
+        tests: [
+          { args: ['kod'], expected: 'dok' },
+          { args: ['merhaba'], expected: 'abahrem' },
+          { args: ['a'], expected: 'a' }
+        ]
+      },
+      {
+        id: 'ch-fact',
+        title: 'Faktöriyel Hesapla',
+        difficulty: 'Orta',
+        xp: 70,
+        desc: 'Verilen n sayısının faktöriyelini (n!) hesaplayan faktoriyel(n) fonksiyonunu yaz. (0! = 1)',
+        fnName: 'faktoriyel',
+        starter: 'function faktoriyel(n) {\n  // Örnek: 5 -> 120\n  \n}',
+        hint: '1’den n’e kadar çarpım yapan bir for döngüsü kur.',
+        tests: [
+          { args: [5], expected: 120 },
+          { args: [0], expected: 1 },
+          { args: [4], expected: 24 }
+        ]
+      },
+      {
+        id: 'ch-pal',
+        title: 'Palindrom Kontrolü',
+        difficulty: 'Zor',
+        xp: 90,
+        desc: 'Tersten okunuşu kendisiyle aynı olan kelimeler palindromdur (ör: "kek", "radar"). palindromMu(kelime) fonksiyonu true/false döndürsün.',
+        fnName: 'palindromMu',
+        starter: 'function palindromMu(kelime) {\n  // Küçük/büyük harfe dikkat et\n  \n}',
+        hint: 'Kelimeyi küçük harfe çevirip tersiyle karşılaştır: k === k.split("").reverse().join("")',
+        tests: [
+          { args: ['radar'], expected: true },
+          { args: ['elma'], expected: false },
+          { args: ['Kek'], expected: true }
+        ]
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      { cat: 'Python', q: 'Aşağıdaki Python kodunun çıktısı nedir?', code: 'x = [10, 20, 30]\nprint(len(x))', opts: ['2', '3', '30', 'Hata verir'], ans: 1, exp: 'len() fonksiyonu listenin eleman sayısını (3) döndürür.' },
+      { cat: 'JavaScript', q: 'JavaScript’te "5" + 3 işleminin sonucu nedir?', code: 'console.log("5" + 3);', opts: ['8', '"53"', 'NaN', 'Hata'], ans: 1, exp: 'Bir taraf metin (string) olduğunda + operatörü birleştirme yapar ve "53" üretir.' },
+      { cat: 'HTML/CSS', q: 'Bir HTML elemanının iç boşluğunu ayarlayan CSS özelliği hangisidir?', code: null, opts: ['margin', 'padding', 'border', 'spacing'], ans: 1, exp: 'padding iç boşluğu, margin ise dış boşluğu ayarlar.' },
+      { cat: 'Algoritma', q: '1024 elemanlı sıralı bir dizide Binary Search en fazla kaç adımda arananı bulur?', code: null, opts: ['1024', '512', '10', '100'], ans: 2, exp: 'log₂(1024) = 10 olduğu için en fazla 10 karşılaştırma yeterlidir!' },
+      { cat: 'Git', q: 'Değişiklikleri yerel depoya kaydetmek için hangi Git komutu kullanılır?', code: null, opts: ['git push', 'git commit', 'git clone', 'git pull'], ans: 1, exp: 'git commit değişiklikleri yerel geçmişe kaydeder; git push uzak sunucuya gönderir.' },
+      { cat: 'JavaScript', q: '=== operatörü == operatöründen ne farkla ayrılır?', code: null, opts: ['Daha hızlıdır', 'Hem değeri hem veri tipini kontrol eder', 'Sadece sayılarda çalışır', 'Farkı yoktur'], ans: 1, exp: '=== (katı eşitlik) tip dönüşümü yapmadan hem değeri hem türü karşılaştırır.' },
+      { cat: 'Python', q: 'Python’da sözlük (dictionary) tanımlamak için hangi parantez kullanılır?', code: null, opts: ['[]', '()', '{}', '<>'], ans: 2, exp: 'Süslü parantez {} anahtar-değer çiftlerinden oluşan dictionary yapısını tanımlar.' },
+      { cat: 'Genel', q: 'API açılımı nedir?', code: null, opts: ['Application Programming Interface', 'Advanced Program Internet', 'Automated Python Index', 'App Process Integration'], ans: 0, exp: 'API, yazılımların birbirleriyle konuşmasını sağlayan Uygulama Programlama Arayüzüdür.' },
+      { cat: 'TypeScript', q: 'TypeScript kodu tarayıcıda çalışmadan önce hangi dile dönüştürülür?', code: null, opts: ['Python', 'JavaScript', 'C++', 'WebAssembly'], ans: 1, exp: 'TypeScript derleyicisi (tsc) kodu standart JavaScript’e dönüştürür.' },
+      { cat: 'SQL', q: 'Bir tablodan tüm sütunları seçmek için hangi karakter kullanılır?', code: null, opts: ['&', '#', '*', '%'], ans: 2, exp: 'SELECT * FROM tablo; ifadesi tüm sütunları getirir.' },
+      { cat: 'Rust', q: 'Rust dilinin en bilinen öne çıkan özelliği nedir?', code: null, opts: ['Sadece webde çalışması', 'Garbage Collector olmadan bellek güvenliği', 'Dinamik tipli olması', 'Yorumlanan bir dil olması'], ans: 1, exp: 'Rust, sahiplik (Ownership) modeli sayesinde çöp toplayıcı olmadan bellek güvenliği sağlar.' },
+      { cat: 'Go', q: 'Go dilinde hafif eşzamanlı iş parçacıklarına ne ad verilir?', code: null, opts: ['Threadlet', 'Goroutine', 'AsyncTask', 'Fiber'], ans: 1, exp: 'go anahtar kelimesiyle başlatılan hafif iş parçacıklarına Goroutine denir.' },
+      { cat: 'Java', q: 'Java kodunun "bir kez yaz, her yerde çalıştır" olmasını sağlayan yapı nedir?', code: null, opts: ['JVM (Java Virtual Machine)', 'DOM', 'NPM', 'GCC'], ans: 0, exp: 'Java Bytecode, her işletim sistemindeki JVM üzerinde çalışır.' }
+    ];
+
+    const FLASHCARDS = [
+      { title: 'Değişken (Variable)', desc: 'Bellekte veri saklamak için kullanılan etiketli kutulardır.', code: 'let puan = 100;' },
+      { title: 'Fonksiyon (Function)', desc: 'Belirli bir görevi yerine getiren, tekrar çağrılabilen kod bloğudur.', code: 'def topla(a, b): return a + b' },
+      { title: 'Döngü (Loop)', desc: 'Bir koşul sağlandığı sürece kodu tekrar tekrar çalıştırır.', code: 'for (let i=0; i<5; i++) {}' },
+      { title: 'API', desc: 'İki farklı uygulamanın veri ve komut alışverişi yapmasını sağlayan arayüz.', code: 'GET /api/kullanicilar -> 200 OK' },
+      { title: 'DOM (Document Object Model)', desc: 'Tarayıcının HTML sayfasını JavaScript ile yönetebileceği ağaç yapısı.', code: 'el.textContent = "Merhaba";' },
+      { title: 'Git & Versiyon Kontrolü', desc: 'Kod geçmişini takip eden, takım çalışmasını ve geri dönmeyi sağlayan sistem.', code: 'git commit -m "Özellik eklendi"' },
+      { title: 'Asenkron Programlama', desc: 'Uzun süren işlemleri (ör. ağ isteği) beklerken uygulamanın donmamasını sağlar.', code: 'const veri = await fetch(url);' },
+      { title: 'Big-O Karmaşıklığı', desc: 'Girdi boyutu büyüdüğünde algoritmanın hız ve bellek performansını ölçer.', code: 'O(1) < O(log n) < O(n) < O(n²)' }
+    ];
+
+    const GLOSSARY = [
+      { cat: 'Python', term: 'List Comprehension', desc: 'Tek satırda yeni liste üretme sözdizimi.', code: 'kareler = [x**2 for x in range(5)]' },
+      { cat: 'Python', term: 'f-string', desc: 'Metin içine değişken gömmenin en temiz yolu.', code: 'print(f"Merhaba {isim}!")' },
+      { cat: 'JavaScript', term: 'Array.map()', desc: 'Dizideki her elemanı dönüştürüp yeni dizi oluşturur.', code: '[1, 2, 3].map(x => x * 10)' },
+      { cat: 'JavaScript', term: 'async / await', desc: 'Promise tabanlı asenkron işlemleri senkron gibi okunur yazar.', code: 'async function yukle() { await ... }' },
+      { cat: 'Web', term: 'Flexbox', desc: 'Tek eksende esnek kutu hizalama sistemi.', code: 'display: flex; justify-content: space-between;' },
+      { cat: 'Web', term: 'CSS Grid', desc: 'Satır ve sütun bazlı iki boyutlu sayfa düzeni.', code: 'display: grid; grid-template-columns: 1fr 1fr;' },
+      { cat: 'Kavram', term: 'Bug & Debugging', desc: 'Koddaki hatalara "bug", bunları bulup düzeltmeye "debugging" denir.', code: 'console.log("Durum:", degisken);' },
+      { cat: 'Kavram', term: 'IDE / Kod Editörü', desc: 'Yazılım geliştirilen, renklendirme ve hata denetimi sunan araç (ör: VS Code).', code: 'VS Code, PyCharm, WebStorm' },
+      { cat: 'Sistem', term: 'Java: ArrayList', desc: 'Boyutu dinamik olarak büyüyebilen Java liste yapısı.', code: 'ArrayList<String> adlar = new ArrayList<>();' },
+      { cat: 'Sistem', term: 'C++: Pointer & Vector', desc: 'Bellek adresi tutan işaretçiler ve dinamik std::vector dizileri.', code: 'std::vector<int> v = {1, 2, 3};' },
+      { cat: 'Sistem', term: 'Go: Goroutine', desc: 'go anahtar kelimesiyle eşzamanlı çalışan hafif iş parçacığı.', code: 'go islemYap()' },
+      { cat: 'Sistem', term: 'Rust: Ownership', desc: 'Her değerin tek bir sahibi olmasını zorunlu kılan bellek güvenliği kuralı.', code: 'let s = String::from("merhaba");' },
+      { cat: 'Veri', term: 'SQL: JOIN', desc: 'İki veya daha fazla tabloyu ortak sütun üzerinden birleştirir.', code: 'SELECT * FROM A INNER JOIN B ON A.id = B.a_id;' },
+      { cat: 'Veri', term: 'Swift / Kotlin Null Safety', desc: 'Değerin boş (null/nil) olma ihtimalini tip sisteminde güvenceye alır.', code: 'var ad: String? = nil // Swift' }
+    ];
+
+    const BADGES = [
+      { id: 'first-run', name: 'İlk Çalıştırma', desc: 'Canlı editörde ilk kodunu çalıştır', icon: 'play' },
+      { id: 'first-lesson', name: 'İlk Adım', desc: 'İlk dersini tamamla', icon: 'book-check' },
+      { id: 'quiz-master', name: 'Bilgi Avcısı', desc: 'Quizde 3 soru doğru bil', icon: 'brain' },
+      { id: 'coder', name: 'Görev Tamam', desc: 'İlk kodlama görevini geç', icon: 'swords' },
+      { id: 'algo-fan', name: 'Görsel Zeka', desc: 'Algoritma görselleştiriciyi çalıştır', icon: 'bar-chart-3' },
+      { id: 'xp-200', name: '200 XP Kulübü', desc: 'Toplam 200 XP puana ulaş', icon: 'award' }
+    ];
+
+    const PG_TEMPLATES = {
+      'js-hello': { lang: 'javascript', code: 'const isim = "Geliştirici";\nfor (let i = 1; i <= 5; i++) {\n  console.log(`${i}. Merhaba ${isim}!`);\n}' },
+      'js-array': { lang: 'javascript', code: 'const urunler = [\n  { ad: "Klavye", fiyat: 850 },\n  { ad: "Mouse", fiyat: 450 },\n  { ad: "Monitör", fiyat: 5200 }\n];\nconst uygun = urunler.filter(u => u.fiyat < 1000);\nconsole.log("1000 TL altı:", uygun);' },
+      'py-loop': { lang: 'python', code: 'sayi = 7\nprint(sayi, "çarpım tablosu:")\nfor i in range(1, 6):\n    print(sayi, "x", i, "=", sayi * i)' },
+      'py-func': { lang: 'python', code: 'def kare_al(n):\n    return n * n\n\nfor x in range(1, 5):\n    print(x, "karesi ->", kare_al(x))' },
+      'html-card': { lang: 'html', code: '<div style="font-family:sans-serif; max-width:280px; margin:20px auto; padding:20px; border-radius:16px; background:linear-gradient(135deg,#6366f1,#8b5cf6); color:white; text-align:center;">\n  <h2 style="margin:0 0 6px;">KodAkademi Üyesi</h2>\n  <p style="margin:0; opacity:0.9; font-size:14px;">Full-Stack Yolculuğu 🚀</p>\n</div>' },
+      'html-counter': { lang: 'html', code: '<div style="font-family:sans-serif; text-align:center; padding:30px;">\n  <h2 id="sayac" style="font-size:40px; margin:0 0 16px;">0</h2>\n  <button onclick="artir()" style="padding:10px 20px; font-size:16px; border:none; border-radius:8px; background:#4f46e5; color:white; cursor:pointer;">+1 Artır</button>\n</div>\n<script>\n  let n = 0;\n  function artir() { n++; document.getElementById("sayac").innerText = n; }\n<\/script>' },
+      'ts-user': { lang: 'typescript', code: 'interface Ogrenci {\n  ad: string;\n  puan: number;\n}\nconst ogr: Ogrenci = { ad: "Batu", puan: 92 };\nconsole.log(`${ogr.ad} puanı: ${ogr.puan}`);' },
+      'sql-select': { lang: 'sql', code: 'SELECT ad, bolum, puan FROM ogrenciler WHERE puan >= 80 ORDER BY puan DESC;' },
+      'java-hello': { lang: 'java', code: 'public class Main {\n  public static void main(String[] args) {\n    String ad = "Java";\n    System.out.println("Merhaba " + ad + " Dünyası!");\n  }\n}' },
+      'cpp-hello': { lang: 'cpp', code: '#include <iostream>\nusing namespace std;\nint main() {\n  int yil = 2026;\n  cout << "C++ ile Merhaba! Yıl: " << yil << endl;\n  return 0;\n}' },
+      'go-hello': { lang: 'go', code: 'package main\nimport "fmt"\nfunc main() {\n  dil := "Go"\n  fmt.Println("Merhaba", dil)\n}' },
+      'rust-hello': { lang: 'rust', code: 'fn main() {\n  let mut sayac = 3;\n  println!("Rust hazır! Sayaç: {}", sayac);\n}' }
+    };
+
+    // ===================== STATE =====================
+    const DEFAULT_STATE = {
+      xp: 0,
+      streak: 1,
+      completedLessons: [],
+      solvedChallenges: [],
+      badges: [],
+      quizAnswered: 0,
+      quizCorrect: 0,
+      quizStreak: 0,
+      codeRuns: 0,
+      soundEnabled: true,
+      darkMode: true,
+      activeTab: 'dashboard',
+      activeTrack: 'python',
+      activeLessonId: 'py-1',
+      activeChallengeId: 'ch-sum'
+    };
+
+    let state = { ...DEFAULT_STATE };
+    try {
+      const saved = localStorage.getItem('kodakademi_state_v1');
+      if (saved) state = { ...DEFAULT_STATE, ...JSON.parse(saved) };
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('kodakademi_state_v1', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // ===================== AUDIO (Web Audio API) =====================
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'error') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.setValueAtTime(165, now + 0.1);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      } catch (e) {}
+    }
+
+    // ===================== HELPERS =====================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 animate-fade-up ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function addXP(amount, reason) {
+      state.xp += amount;
+      if (state.xp >= 200) unlockBadge('xp-200');
+      saveState();
+      updateHeaderAndDashboard();
+      if (reason) showToast(`+${amount} XP: ${reason}`, 'success');
+    }
+
+    function unlockBadge(badgeId) {
+      if (!state.badges.includes(badgeId)) {
+        state.badges.push(badgeId);
+        const b = BADGES.find(x => x.id === badgeId);
+        if (b) {
+          showToast(`🏆 Yeni Rozet Kazanıldı: ${b.name}!`, 'success');
+          if (typeof confetti === 'function') confetti({ particleCount: 55, spread: 60, origin: { y: 0.7 } });
+        }
+        saveState();
+        updateHeaderAndDashboard();
+      }
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Kopyalandı!', 'info')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Kopyalandı!', 'info'); } catch (e) {}
+      ta.remove();
+    }
+
+    // ===================== NAVIGATION & THEME =====================
+    const TAB_META = {
+      dashboard: ['Genel Bakış', 'Yazılım yolculuğuna hoş geldin! Adım adım ustalaş.'],
+      lessons: ['Etkileşimli Dersler', 'Temelden ileri seviyeye yapılandırılmış müfredat.'],
+      playground: ['Canlı Kod Editörü', 'JavaScript, Python ve HTML/CSS kodlarını anında çalıştır.'],
+      challenges: ['Kodlama Görevleri', 'Algoritma becerini gerçek test senaryolarıyla sına.'],
+      quiz: ['Quiz & Bilgi Kartları', 'Bilgini ölç ve temel kavramları kalıcı hale getir.'],
+      visualizer: ['Algoritma Görselleştirici', 'Sıralama algoritmalarının adım adım çalışmasını izle.'],
+      glossary: ['Sözlük & Kopya Kağıdı', 'Sık kullanılan komutlar ve yazılım terimleri elinin altında.'],
+      mentor: ['Akıllı Kod Rehberi', 'Takıldığın yerde hızlı rehberlik ve yol haritası al.'],
+      bughunt: ['Bug Avı (Hata Bul)', 'Bozuk kodlardaki hataları tespit edip düzelt.'],
+      projects: ['Mini Projeler', 'Adım adım rehberli gerçek uygulamalar geliştir.']
+    };
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+      const target = document.getElementById(`view-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = `nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left ${
+          active
+            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+        }`;
+      });
+
+      const meta = TAB_META[tabId] || ['KodAkademi', ''];
+      document.getElementById('page-title').textContent = meta[0];
+      document.getElementById('page-subtitle').textContent = meta[1];
+      closeMobileSidebar();
+      if (tabId === 'visualizer' && vizArray.length === 0) initVisualizer();
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('mobile-backdrop').classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('mobile-backdrop').classList.add('hidden');
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.darkMode);
+    }
+
+    function applySoundLabel() {
+      document.getElementById('sound-label').textContent = state.soundEnabled ? 'Ses Açık' : 'Ses Kapalı';
+      const icon = document.getElementById('sound-icon');
+      icon.setAttribute('data-lucide', state.soundEnabled ? 'volume-2' : 'volume-x');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ===================== DASHBOARD =====================
+    function updateHeaderAndDashboard() {
+      const level = Math.floor(state.xp / 100) + 1;
+      const levelNames = ['Çaylak', 'Öğrenci', 'Geliştirici', 'Uzman', 'Usta', 'Mimar'];
+      const rank = levelNames[Math.min(level - 1, levelNames.length - 1)];
+      const pctInLevel = state.xp % 100;
+
+      document.getElementById('sidebar-level').textContent = `Seviye ${level} • ${rank}`;
+      document.getElementById('sidebar-xp').textContent = `${state.xp} XP`;
+      document.getElementById('sidebar-xp-bar').style.width = `${pctInLevel}%`;
+      document.getElementById('sidebar-streak').textContent = state.streak;
+      document.getElementById('sidebar-badges-count').textContent = state.badges.length;
+      document.getElementById('header-xp').textContent = `${state.xp} XP`;
+
+      const totalLessons = TRACKS.reduce((s, t) => s + t.lessons.length, 0);
+      const doneLessons = state.completedLessons.length;
+      document.getElementById('stat-lessons').textContent = `${doneLessons} / ${totalLessons}`;
+      document.getElementById('stat-lessons-pct').textContent = `%${Math.round((doneLessons / totalLessons) * 100)} tamamlandı`;
+      document.getElementById('stat-challenges').textContent = `${state.solvedChallenges.length} / ${CHALLENGES.length}`;
+      const acc = state.quizAnswered > 0 ? `%${Math.round((state.quizCorrect / state.quizAnswered) * 100)}` : '-';
+      document.getElementById('stat-quiz-acc').textContent = acc;
+      document.getElementById('stat-quiz-count').textContent = `${state.quizAnswered} soru yanıtlandı`;
+      document.getElementById('stat-runs').textContent = state.codeRuns;
+
+      // Tracks
+      const tracksEl = document.getElementById('dashboard-tracks');
+      tracksEl.innerHTML = TRACKS.map(t => {
+        const done = t.lessons.filter(l => state.completedLessons.includes(l.id)).length;
+        const pct = Math.round((done / t.lessons.length) * 100);
+        return `
+          <button data-track-jump="${t.id}" class="text-left p-4 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 bg-slate-50 dark:bg-slate-800/40 transition group">
+            <div class="flex items-center justify-between mb-2">
+              <div class="w-9 h-9 rounded-lg ${t.bg} ${t.color} flex items-center justify-center">
+                <i data-lucide="${t.icon}" class="w-5 h-5"></i>
+              </div>
+              <span class="text-xs font-semibold text-slate-500">${done}/${t.lessons.length} Ders</span>
+            </div>
+            <h4 class="font-bold text-sm group-hover:text-indigo-500 transition">${t.name}</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${t.desc}</p>
+            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full mt-3 overflow-hidden">
+              <div class="h-full bg-indigo-500 rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      tracksEl.querySelectorAll('[data-track-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTrack = btn.dataset.trackJump;
+          const tr = TRACKS.find(t => t.id === state.activeTrack);
+          if (tr) state.activeLessonId = tr.lessons[0].id;
+          renderLessonsView();
+          switchTab('lessons');
+        });
+      });
+
+      // Badges
+      const badgesEl = document.getElementById('dashboard-badges');
+      badgesEl.innerHTML = BADGES.map(b => {
+        const unlocked = state.badges.includes(b.id);
+        return `
+          <div class="p-3 rounded-xl border text-center transition ${unlocked ? 'border-amber-500/40 bg-amber-500/10' : 'border-slate-200 dark:border-slate-800 opacity-50'}">
+            <div class="w-8 h-8 mx-auto mb-1.5 rounded-lg flex items-center justify-center ${unlocked ? 'bg-amber-500 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400'}">
+              <i data-lucide="${b.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="text-xs font-bold leading-tight">${b.name}</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">${b.desc}</div>
+          </div>
+        `;
+      }).join('');
+
+      renderDailyQuests();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ===================== LESSONS =====================
+    function renderLessonsView() {
+      const pillsEl = document.getElementById('track-pills');
+      pillsEl.innerHTML = TRACKS.map(t => {
+        const active = t.id === state.activeTrack;
+        return `
+          <button data-track="${t.id}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 ${
+            active ? 'bg-indigo-600 text-white shadow' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40'
+          }">
+            <i data-lucide="${t.icon}" class="w-4 h-4"></i> ${t.name}
+          </button>
+        `;
+      }).join('');
+
+      pillsEl.querySelectorAll('[data-track]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTrack = btn.dataset.track;
+          const tr = TRACKS.find(t => t.id === state.activeTrack);
+          if (tr) state.activeLessonId = tr.lessons[0].id;
+          saveState();
+          renderLessonsView();
+        });
+      });
+
+      const track = TRACKS.find(t => t.id === state.activeTrack) || TRACKS[0];
+      document.getElementById('current-track-title').textContent = track.name;
+
+      const listEl = document.getElementById('lesson-list');
+      listEl.innerHTML = track.lessons.map((l, idx) => {
+        const active = l.id === state.activeLessonId;
+        const done = state.completedLessons.includes(l.id);
+        return `
+          <button data-lesson="${l.id}" class="w-full text-left px-3 py-2.5 rounded-xl text-sm flex items-center justify-between gap-2 transition ${
+            active ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-semibold border border-indigo-500/30' : 'hover:bg-slate-100 dark:hover:bg-slate-800/70'
+          }">
+            <span class="truncate">${idx + 1}. ${l.title}</span>
+            ${done ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i>' : '<i data-lucide="circle" class="w-4 h-4 text-slate-400 shrink-0"></i>'}
+          </button>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-lesson]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeLessonId = btn.dataset.lesson;
+          saveState();
+          renderLessonsView();
+        });
+      });
+
+      const lessonIdx = track.lessons.findIndex(l => l.id === state.activeLessonId);
+      const lesson = track.lessons[lessonIdx >= 0 ? lessonIdx : 0];
+      const isDone = state.completedLessons.includes(lesson.id);
+
+      document.getElementById('lesson-badge').textContent = `${track.name} • Ders ${lessonIdx + 1}`;
+      document.getElementById('lesson-title').textContent = lesson.title;
+      document.getElementById('lesson-status-pill').textContent = isDone ? 'Tamamlandı ✓' : 'Devam Ediyor';
+      document.getElementById('lesson-status-pill').className = `px-3 py-1 rounded-full text-xs font-semibold ${
+        isDone ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+      }`;
+      document.getElementById('lesson-body').innerHTML = `<p>${lesson.body}</p>`;
+      document.getElementById('lesson-code-lang').textContent = lesson.lang;
+      document.getElementById('lesson-code-block').textContent = lesson.code;
+      document.getElementById('lesson-tip').textContent = lesson.tip;
+
+      // Mini Check
+      document.getElementById('lesson-check-q').textContent = lesson.checkQ;
+      const fbEl = document.getElementById('lesson-check-feedback');
+      fbEl.classList.add('hidden');
+      const optsEl = document.getElementById('lesson-check-options');
+      optsEl.innerHTML = lesson.checkOpts.map((opt, i) => `
+        <button data-opt="${i}" class="text-left px-3 py-2 rounded-lg text-xs sm:text-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-indigo-500 transition">${opt}</button>
+      `).join('');
+      optsEl.querySelectorAll('[data-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = Number(btn.dataset.opt);
+          fbEl.classList.remove('hidden');
+          if (picked === lesson.checkAns) {
+            playTone('success');
+            fbEl.textContent = 'Doğru! Harika gidiyorsun. 🎉';
+            fbEl.className = 'text-xs font-semibold text-emerald-500';
+            btn.classList.add('border-emerald-500', 'bg-emerald-500/10');
+          } else {
+            playTone('error');
+            fbEl.textContent = 'Tekrar dene! Yukarıdaki açıklamaya göz atabilirsin.';
+            fbEl.className = 'text-xs font-semibold text-rose-500';
+          }
+        });
+      });
+
+      const compBtn = document.getElementById('complete-lesson-btn');
+      compBtn.disabled = isDone;
+      compBtn.classList.toggle('opacity-60', isDone);
+      compBtn.innerHTML = isDone
+        ? '<i data-lucide="check-circle-2" class="w-4 h-4"></i> Tamamlandı'
+        : '<i data-lucide="check" class="w-4 h-4"></i> Dersi Tamamla (+25 XP)';
+
+      document.getElementById('prev-lesson-btn').disabled = lessonIdx <= 0;
+      document.getElementById('next-lesson-btn').disabled = lessonIdx >= track.lessons.length - 1;
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ===================== PLAYGROUND =====================
+    function runPythonMini(code) {
+      const outputs = [];
+      const lines = code.replace(/\r/g, '').split('\n');
+      const env = {};
+
+      function evalExpr(expr) {
+        let e = expr.trim();
+        e = e.replace(/\bTrue\b/g, 'true').replace(/\bFalse\b/g, 'false').replace(/\bNone\b/g, 'null');
+        e = e.replace(/len\(([^)]+)\)/g, '($1).length');
+        const keys = Object.keys(env);
+        const vals = keys.map(k => env[k]);
+        const fn = new Function(...keys, `return (${e});`);
+        return fn(...vals);
+      }
+
+      function formatVal(v) {
+        if (Array.isArray(v)) return '[' + v.map(formatVal).join(', ') + ']';
+        return String(v);
+      }
+
+      function execBlock(blockLines, baseIndent) {
+        let i = 0;
+        while (i < blockLines.length) {
+          const raw = blockLines[i];
+          const trimmed = raw.trim();
+          if (!trimmed || trimmed.startsWith('#')) { i++; continue; }
+          const indent = raw.search(/\S/);
+          if (indent < baseIndent) break;
+
+          const defMatch = trimmed.match(/^def\s+([a-zA-Z_]\w*)\(([^)]*)\):$/);
+          if (defMatch) {
+            const fname = defMatch[1];
+            const params = defMatch[2].split(',').map(s => s.trim()).filter(Boolean);
+            const body = [];
+            i++;
+            while (i < blockLines.length && (blockLines[i].trim() === '' || blockLines[i].search(/\S/) > indent)) {
+              body.push(blockLines[i]);
+              i++;
+            }
+            env[fname] = function (...args) {
+              const saved = {};
+              params.forEach((p, idx) => { saved[p] = env[p]; env[p] = args[idx]; });
+              let retVal;
+              for (const bl of body) {
+                const bt = bl.trim();
+                if (!bt || bt.startsWith('#')) continue;
+                if (bt.startsWith('return ')) {
+                  retVal = evalExpr(bt.slice(7));
+                  break;
+                }
+                execSingle(bt);
+              }
+              params.forEach(p => { if (saved[p] === undefined) delete env[p]; else env[p] = saved[p]; });
+              return retVal;
+            };
+            continue;
+          }
+
+          const forMatch = trimmed.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\(([^)]+)\):$/);
+          if (forMatch) {
+            const varName = forMatch[1];
+            const rangeArgs = forMatch[2].split(',').map(a => Number(evalExpr(a)));
+            const start = rangeArgs.length === 1 ? 0 : rangeArgs[0];
+            const end = rangeArgs.length === 1 ? rangeArgs[0] : rangeArgs[1];
+            const step = rangeArgs[2] || 1;
+            const body = [];
+            i++;
+            while (i < blockLines.length && (blockLines[i].trim() === '' || blockLines[i].search(/\S/) > indent)) {
+              body.push(blockLines[i]);
+              i++;
+            }
+            for (let v = start; step > 0 ? v < end : v > end; v += step) {
+              env[varName] = v;
+              execBlock(body, indent + 1);
+            }
+            continue;
+          }
+
+          if (trimmed.startsWith('if ') && trimmed.endsWith(':')) {
+            const branches = [];
+            let curCond = trimmed.slice(3, -1);
+            let curBody = [];
+            i++;
+            while (i < blockLines.length) {
+              const l = blockLines[i];
+              const t = l.trim();
+              const ind = l.search(/\S/);
+              if (t && ind === indent && (t.startsWith('elif ') || t === 'else:')) {
+                branches.push({ cond: curCond, body: curBody });
+                curCond = t === 'else:' ? 'True' : t.slice(5, -1);
+                curBody = [];
+                i++;
+                continue;
+              }
+              if (t && ind <= indent) break;
+              curBody.push(l);
+              i++;
+            }
+            branches.push({ cond: curCond, body: curBody });
+            for (const b of branches) {
+              if (evalExpr(b.cond)) {
+                execBlock(b.body, indent + 1);
+                break;
+              }
+            }
+            continue;
+          }
+
+          execSingle(trimmed);
+          i++;
+        }
+      }
+
+      function execSingle(trimmed) {
+        if (trimmed.startsWith('print(') && trimmed.endsWith(')')) {
+          const inner = trimmed.slice(6, -1);
+          const args = [];
+          let cur = '', inQ = null, paren = 0;
+          for (let c of inner) {
+            if ((c === '"' || c === "'") && !inQ) inQ = c;
+            else if (c === inQ) inQ = null;
+            else if (!inQ && c === '(') paren++;
+            else if (!inQ && c === ')') paren--;
+            if (c === ',' && !inQ && paren === 0) { args.push(cur); cur = ''; }
+            else cur += c;
+          }
+          if (cur.trim()) args.push(cur);
+          outputs.push(args.map(a => formatVal(evalExpr(a))).join(' '));
+          return;
+        }
+        const assign = trimmed.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+        if (assign) {
+          env[assign[1]] = evalExpr(assign[2]);
+          return;
+        }
+        evalExpr(trimmed);
+      }
+
+      execBlock(lines, 0);
+      return outputs;
+    }
+
+    function runPlayground() {
+      const lang = document.getElementById('pg-lang-select').value;
+      const code = document.getElementById('pg-editor').value;
+      const consoleEl = document.getElementById('pg-console');
+      const frameEl = document.getElementById('pg-preview-frame');
+      const timeEl = document.getElementById('pg-exec-time');
+      const t0 = performance.now();
+
+      state.codeRuns++;
+      unlockBadge('first-run');
+      saveState();
+      updateHeaderAndDashboard();
+
+      if (lang === 'html') {
+        consoleEl.classList.add('hidden');
+        frameEl.classList.remove('hidden');
+        document.getElementById('pg-output-label').innerHTML = '<i data-lucide="globe" class="w-3.5 h-3.5 text-indigo-500"></i> Canlı Web Önizleme';
+        frameEl.srcdoc = code;
+        timeEl.textContent = 'Güncellendi';
+        playTone('click');
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      frameEl.classList.add('hidden');
+      consoleEl.classList.remove('hidden');
+      document.getElementById('pg-output-label').innerHTML = '<i data-lucide="terminal" class="w-3.5 h-3.5 text-emerald-500"></i> Konsol Çıktısı';
+      consoleEl.innerHTML = '';
+
+      if (lang === 'javascript') {
+        const logs = [];
+        const mockConsole = {
+          log: (...a) => logs.push({ type: 'log', text: a.map(v => typeof v === 'object' ? JSON.stringify(v) : String(v)).join(' ') }),
+          warn: (...a) => logs.push({ type: 'warn', text: a.join(' ') }),
+          error: (...a) => logs.push({ type: 'err', text: a.join(' ') })
+        };
+        try {
+          const fn = new Function('console', code);
+          fn(mockConsole);
+          playTone('success');
+        } catch (err) {
+          logs.push({ type: 'err', text: `${err.name}: ${err.message}` });
+          playTone('error');
+        }
+        if (logs.length === 0) {
+          consoleEl.innerHTML = '<div class="text-slate-400 italic">Kod çalıştı (konsol çıktısı yok).</div>';
+        } else {
+          logs.forEach(l => {
+            const div = document.createElement('div');
+            div.className = l.type === 'err' ? 'text-rose-500' : l.type === 'warn' ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400';
+            div.textContent = '> ' + l.text;
+            consoleEl.appendChild(div);
+          });
+        }
+      } else if (lang === 'python') {
+        try {
+          const out = runPythonMini(code);
+          playTone('success');
+          if (out.length === 0) {
+            consoleEl.innerHTML = '<div class="text-slate-400 italic">Kod çalıştı (print çıktısı yok).</div>';
+          } else {
+            out.forEach(line => {
+              const div = document.createElement('div');
+              div.className = 'text-sky-600 dark:text-sky-400';
+              div.textContent = '>>> ' + line;
+              consoleEl.appendChild(div);
+            });
+          }
+        } catch (err) {
+          playTone('error');
+          const div = document.createElement('div');
+          div.className = 'text-rose-500';
+          div.textContent = 'Python Hatası: ' + err.message;
+          consoleEl.appendChild(div);
+        }
+      } else if (lang === 'typescript') {
+        const logs = [];
+        const mockConsole = {
+          log: (...a) => logs.push(a.map(v => typeof v === 'object' ? JSON.stringify(v) : String(v)).join(' '))
+        };
+        try {
+          let jsCode = code
+            .replace(/interface\s+\w+\s*\{[\s\S]*?\}/g, '')
+            .replace(/type\s+\w+\s*=\s*[^;]+;/g, '')
+            .replace(/:\s*(string|number|boolean|any|void|\w+\[\]|\w+)(?=\s*[=,);])/g, '');
+          new Function('console', jsCode)(mockConsole);
+          playTone('success');
+          (logs.length ? logs : ['TypeScript başarıyla derlendi ve çalıştı.']).forEach(t => {
+            const div = document.createElement('div');
+            div.className = 'text-blue-600 dark:text-blue-400';
+            div.textContent = 'TS> ' + t;
+            consoleEl.appendChild(div);
+          });
+        } catch (err) {
+          playTone('error');
+          const div = document.createElement('div');
+          div.className = 'text-rose-500';
+          div.textContent = 'TypeScript Hatası: ' + err.message;
+          consoleEl.appendChild(div);
+        }
+      } else if (lang === 'sql') {
+        const DB = {
+          ogrenciler: [
+            { id: 1, ad: 'Ayşe', bolum: 'Bilgisayar', puan: 95 },
+            { id: 2, ad: 'Mehmet', bolum: 'Yazılım', puan: 88 },
+            { id: 3, ad: 'Zeynep', bolum: 'Veri Bilimi', puan: 92 },
+            { id: 4, ad: 'Can', bolum: 'Bilgisayar', puan: 74 },
+            { id: 5, ad: 'Elif', bolum: 'Yazılım', puan: 85 }
+          ]
+        };
+        try {
+          const m = code.trim().replace(/;$/, '').match(/^SELECT\s+(.+?)\s+FROM\s+(\w+)(?:\s+WHERE\s+(.+?))?(?:\s+ORDER\s+BY\s+(\w+)(?:\s+(ASC|DESC))?)?(?:\s+LIMIT\s+(\d+))?$/i);
+          if (!m) throw new Error('Örnek: SELECT ad, puan FROM ogrenciler WHERE puan >= 80 ORDER BY puan DESC;');
+          const [, colsRaw, table, whereRaw, orderCol, orderDir, limitRaw] = m;
+          let rows = [...(DB[table.toLowerCase()] || [])];
+          if (!rows.length) throw new Error('Tablo bulunamadı. Mevcut tablo: ogrenciler');
+          if (whereRaw) {
+            const wm = whereRaw.match(/(\w+)\s*(>=|<=|!=|=|>|<)\s*['"]?([^'"]+)['"]?/);
+            if (wm) {
+              const [, col, op, valRaw] = wm;
+              const val = isNaN(valRaw) ? valRaw : Number(valRaw);
+              rows = rows.filter(r => {
+                const rv = r[col];
+                if (op === '=') return rv == val;
+                if (op === '!=') return rv != val;
+                if (op === '>') return rv > val;
+                if (op === '<') return rv < val;
+                if (op === '>=') return rv >= val;
+                if (op === '<=') return rv <= val;
+                return true;
+              });
+            }
+          }
+          if (orderCol) {
+            const dir = (orderDir || 'ASC').toUpperCase() === 'DESC' ? -1 : 1;
+            rows.sort((a, b) => (a[orderCol] > b[orderCol] ? 1 : -1) * dir);
+          }
+          if (limitRaw) rows = rows.slice(0, Number(limitRaw));
+          const cols = colsRaw.trim() === '*' ? Object.keys(DB.ogrenciler[0]) : colsRaw.split(',').map(c => c.trim());
+          playTone('success');
+          const info = document.createElement('div');
+          info.className = 'text-indigo-500 font-semibold mb-1';
+          info.textContent = `${rows.length} kayıt bulundu (${cols.join(' | ')})`;
+          consoleEl.appendChild(info);
+          rows.forEach(r => {
+            const div = document.createElement('div');
+            div.className = 'text-emerald-600 dark:text-emerald-400';
+            div.textContent = cols.map(c => r[c]).join('  |  ');
+            consoleEl.appendChild(div);
+          });
+        } catch (err) {
+          playTone('error');
+          const div = document.createElement('div');
+          div.className = 'text-rose-500';
+          div.textContent = 'SQL Hatası: ' + err.message;
+          consoleEl.appendChild(div);
+        }
+      } else {
+        const vars = {};
+        const outLines = [];
+        code.split('\n').forEach(line => {
+          const t = line.trim();
+          const vm = t.match(/^(?:String|string|int|double|var|let\s+mut|let|val|\$)?\s*([a-zA-Z_]\w*)\s*(?::=?|=)\s*["']([^"']+)["']/) || t.match(/^(?:int|double|var|let\s+mut|let|val)\s+([a-zA-Z_]\w*)\s*(?::=?|=)\s*(\d+(?:\.\d+)?)/);
+          if (vm) vars[vm[1]] = vm[2];
+          const pm = t.match(/(?:System\.out\.println|Console\.WriteLine|fmt\.Println|println!|println|print|puts|echo|cout\s*<<)\s*\(?(.+?)\)?\s*;?$/);
+          if (pm && !t.startsWith('//') && !t.startsWith('#') && !t.startsWith('def ') && !t.startsWith('fn ') && !t.startsWith('func ')) {
+            let expr = pm[1].replace(/^\$?"|"$/g, '');
+            Object.keys(vars).forEach(k => {
+              expr = expr.replace(new RegExp('\\$' + k + '|\\{' + k + '\\}|#\\{' + k + '\\}|\\{\\}', 'g'), vars[k]);
+              expr = expr.replace(new RegExp('\\b' + k + '\\b', 'g'), vars[k]);
+            });
+            expr = expr.replace(/<<\s*endl/g, '').replace(/["']\s*[+.,<<]+\s*["']?/g, ' ').replace(/["']/g, '').trim();
+            if (expr) outLines.push(expr);
+          }
+        });
+        playTone('success');
+        const badge = document.createElement('div');
+        badge.className = 'text-xs text-slate-400 italic mb-1';
+        badge.textContent = `[${lang.toUpperCase()} Simüle Çıktı]`;
+        consoleEl.appendChild(badge);
+        (outLines.length ? outLines : ['Kod sözdizimi doğrulandı (çıktı ifadesi bulunamadı).']).forEach(l => {
+          const div = document.createElement('div');
+          div.className = 'text-emerald-600 dark:text-emerald-400';
+          div.textContent = '> ' + l;
+          consoleEl.appendChild(div);
+        });
+      }
+
+      const ms = (performance.now() - t0).toFixed(1);
+      timeEl.textContent = `${ms} ms`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ===================== CHALLENGES =====================
+    function renderChallengesView() {
+      const listEl = document.getElementById('challenge-list');
+      listEl.innerHTML = CHALLENGES.map(c => {
+        const active = c.id === state.activeChallengeId;
+        const solved = state.solvedChallenges.includes(c.id);
+        return `
+          <button data-ch="${c.id}" class="w-full text-left p-3.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+            active ? 'bg-indigo-600 text-white border-indigo-600 shadow' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-500/40'
+          }">
+            <div>
+              <div class="font-bold text-sm">${c.title}</div>
+              <div class="text-xs ${active ? 'text-indigo-100' : 'text-slate-500'}">${c.difficulty} • +${c.xp} XP</div>
+            </div>
+            ${solved ? '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-ch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeChallengeId = btn.dataset.ch;
+          saveState();
+          renderChallengesView();
+        });
+      });
+
+      const ch = CHALLENGES.find(c => c.id === state.activeChallengeId) || CHALLENGES[0];
+      document.getElementById('ch-difficulty').textContent = ch.difficulty;
+      document.getElementById('ch-title').textContent = ch.title;
+      document.getElementById('ch-xp-reward').textContent = `+${ch.xp} XP`;
+      document.getElementById('ch-desc').textContent = ch.desc;
+      document.getElementById('ch-editor').value = ch.starter;
+      document.getElementById('ch-hint-box').classList.add('hidden');
+      document.getElementById('ch-hint-box').textContent = ch.hint;
+      document.getElementById('ch-test-results').innerHTML = '';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function runChallengeTests() {
+      const ch = CHALLENGES.find(c => c.id === state.activeChallengeId) || CHALLENGES[0];
+      const userCode = document.getElementById('ch-editor').value;
+      const resultsEl = document.getElementById('ch-test-results');
+      resultsEl.innerHTML = '';
+
+      let passedAll = true;
+      let fn;
+      try {
+        fn = new Function(`${userCode}; return typeof ${ch.fnName} === 'function' ? ${ch.fnName} : null;`)();
+        if (!fn) throw new Error(`"${ch.fnName}" fonksiyonu bulunamadı.`);
+      } catch (err) {
+        playTone('error');
+        resultsEl.innerHTML = `<div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-mono">Sözdizimi Hatası: ${err.message}</div>`;
+        return;
+      }
+
+      ch.tests.forEach((t, idx) => {
+        let actual, ok = false;
+        try {
+          actual = fn(...t.args);
+          ok = JSON.stringify(actual) === JSON.stringify(t.expected);
+        } catch (e) {
+          actual = `Hata: ${e.message}`;
+        }
+        if (!ok) passedAll = false;
+        const row = document.createElement('div');
+        row.className = `p-3 rounded-xl border text-xs font-mono flex flex-wrap items-center justify-between gap-2 ${
+          ok ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-500'
+        }`;
+        row.textContent = `Test ${idx + 1} (${JSON.stringify(t.args)}): Beklenen ${JSON.stringify(t.expected)}, Gelen ${JSON.stringify(actual)} — ${ok ? 'GEÇTİ ✓' : 'KALDI ✗'}`;
+        resultsEl.appendChild(row);
+      });
+
+      if (passedAll) {
+        playTone('success');
+        if (!state.solvedChallenges.includes(ch.id)) {
+          state.solvedChallenges.push(ch.id);
+          unlockBadge('coder');
+          addXP(ch.xp, `${ch.title} görevi tamamlandı`);
+          if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 70, origin: { y: 0.7 } });
+        } else {
+          showToast('Tüm testler geçti! 🎉', 'success');
+        }
+        renderChallengesView();
+      } else {
+        playTone('error');
+      }
+    }
+
+    // ===================== QUIZ & FLASHCARDS =====================
+    let quizIdx = 0;
+    let cardIdx = 0;
+    let cardFlipped = false;
+
+    function renderQuiz() {
+      const q = QUIZ_QUESTIONS[quizIdx % QUIZ_QUESTIONS.length];
+      document.getElementById('quiz-category').textContent = q.cat;
+      document.getElementById('quiz-progress').textContent = `Soru ${(quizIdx % QUIZ_QUESTIONS.length) + 1} / ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('quiz-streak').textContent = state.quizStreak;
+      document.getElementById('quiz-question').textContent = q.q;
+
+      const codeEl = document.getElementById('quiz-code');
+      if (q.code) {
+        codeEl.classList.remove('hidden');
+        codeEl.textContent = q.code;
+      } else {
+        codeEl.classList.add('hidden');
+      }
+
+      const expEl = document.getElementById('quiz-explanation');
+      expEl.classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+
+      const optsEl = document.getElementById('quiz-options');
+      optsEl.innerHTML = q.opts.map((o, i) => `
+        <button data-qopt="${i}" class="text-left px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-sm font-medium transition">${o}</button>
+      `).join('');
+
+      optsEl.querySelectorAll('[data-qopt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = Number(btn.dataset.qopt);
+          optsEl.querySelectorAll('button').forEach(b => b.disabled = true);
+          state.quizAnswered++;
+          const correct = picked === q.ans;
+          if (correct) {
+            state.quizCorrect++;
+            state.quizStreak++;
+            playTone('success');
+            btn.classList.add('bg-emerald-500/15', 'border-emerald-500', 'text-emerald-600', 'dark:text-emerald-400');
+            expEl.className = 'rounded-xl p-4 text-sm border bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300';
+            expEl.textContent = `Doğru! ${q.exp}`;
+            addXP(15, 'Quiz doğrusu');
+            if (state.quizCorrect >= 3) unlockBadge('quiz-master');
+          } else {
+            state.quizStreak = 0;
+            playTone('error');
+            btn.classList.add('bg-rose-500/15', 'border-rose-500', 'text-rose-500');
+            optsEl.children[q.ans].classList.add('bg-emerald-500/15', 'border-emerald-500');
+            expEl.className = 'rounded-xl p-4 text-sm border bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-300';
+            expEl.textContent = `Yanlış. ${q.exp}`;
+          }
+          document.getElementById('quiz-streak').textContent = state.quizStreak;
+          expEl.classList.remove('hidden');
+          document.getElementById('quiz-next-btn').classList.remove('hidden');
+          saveState();
+          updateHeaderAndDashboard();
+        });
+      });
+    }
+
+    function renderFlashcard() {
+      const c = FLASHCARDS[cardIdx];
+      document.getElementById('card-counter').textContent = `Kart ${cardIdx + 1} / ${FLASHCARDS.length}`;
+      document.getElementById('card-front-title').textContent = c.title;
+      document.getElementById('card-back-desc').textContent = c.desc;
+      document.getElementById('card-back-code').textContent = c.code;
+      cardFlipped = false;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+    }
+
+    // ===================== ALGORITHM VISUALIZER =====================
+    let vizArray = [];
+    let vizRunning = false;
+
+    const VIZ_INFO = {
+      bubble: 'Bubble Sort: Yan yana duran elemanları karşılaştırıp büyük olanı sağa kaydırır. Karmaşıklık: O(n²).',
+      selection: 'Selection Sort: Her adımda en küçük elemanı bulup başa yerleştirir. Karmaşıklık: O(n²).',
+      insertion: 'Insertion Sort: Her elemanı solundaki sıralı bölümde doğru yerine yerleştirir. Küçük dizilerde çok hızlıdır.'
+    };
+
+    function initVisualizer() {
+      if (vizRunning) return;
+      const size = Number(document.getElementById('viz-size').value);
+      vizArray = Array.from({ length: size }, () => Math.floor(Math.random() * 85) + 15);
+      document.getElementById('viz-comparisons').textContent = '0';
+      document.getElementById('viz-swaps').textContent = '0';
+      document.getElementById('viz-info').textContent = VIZ_INFO[document.getElementById('viz-algo-select').value];
+      drawVizBars([], []);
+    }
+
+    function drawVizBars(comparing = [], sorted = []) {
+      const container = document.getElementById('viz-bars');
+      container.innerHTML = vizArray.map((val, idx) => {
+        let color = 'bg-indigo-500';
+        if (sorted.includes(idx)) color = 'bg-emerald-500';
+        else if (comparing.includes(idx)) color = 'bg-amber-500';
+        return `<div class="flex-1 max-w-[26px] rounded-t-md transition-all duration-100 ${color}" style="height:${val}%" title="${val}"></div>`;
+      }).join('');
+    }
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    async function startVisualizer() {
+      if (vizRunning) return;
+      vizRunning = true;
+      unlockBadge('algo-fan');
+      const algo = document.getElementById('viz-algo-select').value;
+      const getDelay = () => 320 - Number(document.getElementById('viz-speed').value);
+      let comps = 0, swaps = 0;
+      const sorted = [];
+
+      const updateStats = () => {
+        document.getElementById('viz-comparisons').textContent = comps;
+        document.getElementById('viz-swaps').textContent = swaps;
+      };
+
+      if (algo === 'bubble') {
+        for (let i = 0; i < vizArray.length; i++) {
+          for (let j = 0; j < vizArray.length - i - 1; j++) {
+            comps++;
+            drawVizBars([j, j + 1], sorted);
+            updateStats();
+            await sleep(getDelay());
+            if (vizArray[j] > vizArray[j + 1]) {
+              [vizArray[j], vizArray[j + 1]] = [vizArray[j + 1], vizArray[j]];
+              swaps++;
+            }
+          }
+          sorted.push(vizArray.length - 1 - i);
+        }
+      } else if (algo === 'selection') {
+        for (let i = 0; i < vizArray.length; i++) {
+          let minIdx = i;
+          for (let j = i + 1; j < vizArray.length; j++) {
+            comps++;
+            drawVizBars([minIdx, j], sorted);
+            updateStats();
+            await sleep(getDelay());
+            if (vizArray[j] < vizArray[minIdx]) minIdx = j;
+          }
+          if (minIdx !== i) {
+            [vizArray[i], vizArray[minIdx]] = [vizArray[minIdx], vizArray[i]];
+            swaps++;
+          }
+          sorted.push(i);
+        }
+      } else if (algo === 'insertion') {
+        for (let i = 1; i < vizArray.length; i++) {
+          let key = vizArray[i];
+          let j = i - 1;
+          while (j >= 0 && vizArray[j] > key) {
+            comps++;
+            vizArray[j + 1] = vizArray[j];
+            swaps++;
+            drawVizBars([j, j + 1], []);
+            updateStats();
+            await sleep(getDelay());
+            j--;
+          }
+          vizArray[j + 1] = key;
+        }
+      }
+
+      drawVizBars([], vizArray.map((_, idx) => idx));
+      playTone('success');
+      vizRunning = false;
+    }
+
+    // ===================== GLOSSARY =====================
+    let activeGlossaryCat = 'all';
+    function renderGlossary() {
+      const q = document.getElementById('glossary-search').value.toLowerCase().trim();
+      const filtered = GLOSSARY.filter(item => {
+        const catMatch = activeGlossaryCat === 'all' || item.cat === activeGlossaryCat;
+        const textMatch = !q || item.term.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.code.toLowerCase().includes(q);
+        return catMatch && textMatch;
+      });
+      const grid = document.getElementById('glossary-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center py-10 text-slate-500 text-sm">Aradığın terim bulunamadı.</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(item => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-500">${item.cat}</span>
+            <button data-copy="${encodeURIComponent(item.code)}" class="text-xs text-slate-400 hover:text-indigo-500 flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Kopyala
+            </button>
+          </div>
+          <h4 class="font-bold text-base">${item.term}</h4>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">${item.desc}</p>
+          <pre class="p-2.5 rounded-lg bg-slate-950 text-slate-100 text-xs font-mono overflow-x-auto">${item.code}</pre>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-copy]').forEach(btn => {
+        btn.addEventListener('click', () => copyText(decodeURIComponent(btn.dataset.copy)));
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ===================== MENTOR =====================
+    const MENTOR_KB = [
+      { keys: ['başla', 'hangi dil', 'yeni'], reply: 'Yeni başlıyorsan Python en okunabilir sözdizimine sahip olduğu için harika bir ilk adımdır. Web siteleri ve arayüzler yapmak istiyorsan HTML/CSS + JavaScript ile başlamanı öneririm!' },
+      { keys: ['döngü', 'for', 'while'], reply: 'Döngüler tekrarlayan işleri otomatikleştirir. Kaç kez döneceğini biliyorsan for döngüsü, bir şart bozulana kadar dönsün istiyorsan while döngüsü kullan.' },
+      { keys: ['web', 'yol haritası', 'frontend'], reply: 'Web yol haritası: 1) Semantik HTML -> 2) CSS Flexbox & Grid -> 3) Modern JavaScript (DOM & Fetch) -> 4) React veya Vue gibi bir kütüphane -> 5) Backend (Node.js / Python) & Veritabanı.' },
+      { keys: ['debug', 'hata', 'çalışmıyor'], reply: 'Hata ayıklarken şu 3 adımı izle: 1) Hata mesajının satır numarasını oku, 2) Değişkenlerin değerini console.log() veya print() ile yazdır, 3) Parantez ve girintileri kontrol et.' },
+      { keys: ['fonksiyon', 'def'], reply: 'Fonksiyonlar kodu parçalara bölüp tekrar kullanmanı sağlar. Girdi (parametre) alır, işlem yapar ve return ile çıktı üretir.' },
+      { keys: ['api', 'fetch', 'json'], reply: 'API, uygulamaların veri alışverişi yaptığı köprüdür. JavaScript’te fetch(url) ile veri çekip .json() ile işleyebilirsin.' },
+      { keys: ['git', 'github'], reply: 'Git kodunun zaman makinesidir! Temel akış: git add . -> git commit -m "mesaj" -> git push.' }
+    ];
+
+    function addMentorMessage(text, isUser = false) {
+      const box = document.getElementById('mentor-messages');
+      const wrap = document.createElement('div');
+      wrap.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+      const bubble = document.createElement('div');
+      bubble.className = `max-w-[85%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed ${
+        isUser ? 'bg-indigo-600 text-white rounded-br-sm' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-bl-sm'
+      }`;
+      bubble.textContent = text;
+      wrap.appendChild(bubble);
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function handleMentorQuery(q) {
+      if (!q.trim()) return;
+      addMentorMessage(q, true);
+      const lower = q.toLowerCase();
+      const match = MENTOR_KB.find(item => item.keys.some(k => lower.includes(k)));
+      const reply = match
+        ? match.reply
+        : 'Harika bir soru! Bu konuyu pekiştirmek için "Etkileşimli Dersler" bölümüne göz atabilir, ardından "Canlı Kod Editörü"nde kendi örneğini yazarak test edebilirsin.';
+      setTimeout(() => {
+        addMentorMessage(reply, false);
+        playTone('click');
+      }, 220);
+    }
+
+    // ===================== BUG HUNT, PROJECTS, DAILY QUESTS, CERT, DS =====================
+    const BUG_HUNTS = [
+      {
+        id: 'bh-1', lang: 'JavaScript', title: 'Eksik Return Hatası',
+        desc: 'Bu fonksiyon iki sayıyı çarpıp döndürmeli ama undefined dönüyor. Hatayı bul ve düzelt!',
+        broken: 'function carp(a, b) {\n  const sonuc = a * b;\n}',
+        check: (code) => {
+          try {
+            const fn = new Function(code + '; return carp(4, 5);');
+            return fn() === 20;
+          } catch (e) { return false; }
+        }
+      },
+      {
+        id: 'bh-2', lang: 'JavaScript', title: 'Yanlış Karşılaştırma (= vs ===)',
+        desc: 'Kullanıcı rolü "admin" ise true, değilse false dönmeli. Şu an her zaman true dönüyor!',
+        broken: 'function adminMi(rol) {\n  if (rol = "admin") {\n    return true;\n  }\n  return false;\n}',
+        check: (code) => {
+          try {
+            const fn = new Function(code + '; return adminMi("uye") === false && adminMi("admin") === true;');
+            return fn() === true;
+          } catch (e) { return false; }
+        }
+      },
+      {
+        id: 'bh-3', lang: 'Python', title: 'Eksik İki Nokta (:) Hatası',
+        desc: 'Python if bloğunda sözdizimi hatası var. Kodu geçerli hale getir!',
+        broken: 'puan = 90\nif puan >= 50\n    print("Geçti")',
+        check: (code) => /if\s+puan\s*>=\s*50\s*:/.test(code)
+      },
+      {
+        id: 'bh-4', lang: 'SQL', title: 'Yanlış Sıralama Anahtar Kelimesi',
+        desc: 'SQL sorgusunda sıralama için SORT BY değil doğru ifade kullanılmalı!',
+        broken: 'SELECT ad, puan FROM ogrenciler SORT BY puan DESC;',
+        check: (code) => /ORDER\s+BY\s+puan/i.test(code)
+      }
+    ];
+
+    const MINI_PROJECTS = [
+      {
+        id: 'proj-guess',
+        title: 'Sayı Tahmin Oyunu',
+        lang: 'javascript',
+        badge: 'JavaScript',
+        steps: ['1-10 arası rastgele sayı üret', 'Tahminle karşılaştır', 'İpucu (Büyük/Küçük) yazdır'],
+        code: 'const hedef = Math.floor(Math.random() * 10) + 1;\nconst tahmin = 7;\nif (tahmin === hedef) {\n  console.log("Tebrikler! Bildin:", hedef);\n} else {\n  console.log("Hedef:", hedef, "Senin tahminin:", tahmin);\n}'
+      },
+      {
+        id: 'proj-calc',
+        title: 'Mini Hesap Makinesi',
+        lang: 'python',
+        badge: 'Python',
+        steps: ['İki sayı tanımla', 'Toplama/Çarpma fonksiyonu yaz', 'Sonuçları ekrana bas'],
+        code: 'def hesapla(a, b):\n    print("Toplam:", a + b)\n    print("Çarpım:", a * b)\n\nhesapla(12, 4)'
+      },
+      {
+        id: 'proj-todo',
+        title: 'Etkileşimli Görev Kartı',
+        lang: 'html',
+        badge: 'HTML/CSS/JS',
+        steps: ['Input ve Ekle butonu koy', 'Listeye yeni madde ekle', 'Tıklanınca üstünü çiz'],
+        code: '<div style="font-family:sans-serif; padding:16px;">\n  <h3>Yapılacaklar</h3>\n  <input id="inp" placeholder="Görev yaz..." style="padding:6px; border:1px solid #cbd5e1; border-radius:6px;">\n  <button onclick="ekle()" style="padding:6px 12px; background:#4f46e5; color:white; border:none; border-radius:6px;">Ekle</button>\n  <ul id="liste" style="margin-top:12px;"></ul>\n</div>\n<script>\n  function ekle() {\n    const v = document.getElementById("inp").value;\n    if (!v) return;\n    const li = document.createElement("li");\n    li.textContent = v;\n    document.getElementById("liste").appendChild(li);\n    document.getElementById("inp").value = "";\n  }\n<\/script>'
+      }
+    ];
+
+    let activeBugId = 'bh-1';
+    let dsList = [10, 25, 40];
+
+    function renderDailyQuests() {
+      const el = document.getElementById('daily-quests-list');
+      if (!el) return;
+      const quests = [
+        { title: '1 Ders Bitir', done: state.completedLessons.length >= 1, prog: `${Math.min(state.completedLessons.length, 1)}/1` },
+        { title: '3 Kod Çalıştır', done: state.codeRuns >= 3, prog: `${Math.min(state.codeRuns, 3)}/3` },
+        { title: '2 Quiz Doğrusu', done: state.quizCorrect >= 2, prog: `${Math.min(state.quizCorrect, 2)}/2` }
+      ];
+      el.innerHTML = quests.map(q => `
+        <div class="p-3 rounded-xl border ${q.done ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800'}">
+          <div class="flex items-center justify-between text-xs font-bold mb-1">
+            <span>${q.title}</span>
+            <span class="${q.done ? 'text-emerald-500' : 'text-slate-500'}">${q.done ? '✓ Tamam' : q.prog}</span>
+          </div>
+          <div class="text-[11px] text-slate-500">${q.done ? 'Günlük hedef başarıldı!' : 'Devam et, +XP kazan'}</div>
+        </div>
+      `).join('');
+
+      const certSel = document.getElementById('cert-track-select');
+      if (certSel && certSel.options.length === 0) {
+        certSel.innerHTML = TRACKS.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+      }
+    }
+
+    function generateCertificatePNG() {
+      const name = (document.getElementById('cert-name-input').value || 'KodAkademi Öğrencisi').trim();
+      const trackName = document.getElementById('cert-track-select').value || 'Yazılım Geliştirme';
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 560;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 900, 560);
+      ctx.strokeStyle = '#6366f1';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(24, 24, 852, 512);
+      ctx.fillStyle = '#a5b4fc';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('KODAKADEMİ BAŞARI SERTİFİKASI', 450, 110);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 48px sans-serif';
+      ctx.fillText(name, 450, 230);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '24px sans-serif';
+      ctx.fillText(`${trackName} Parkuru`, 450, 300);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '18px sans-serif';
+      ctx.fillText(`Toplam ${state.xp} XP • KodAkademi Mobil`, 450, 420);
+
+      const link = document.createElement('a');
+      link.download = `KodAkademi-Sertifika-${name.replace(/\s+/g, '_')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      playTone('success');
+      showToast('Sertifikan PNG olarak indirildi! 🎓', 'success');
+    }
+
+    function renderBugHunt() {
+      const listEl = document.getElementById('bughunt-list');
+      listEl.innerHTML = BUG_HUNTS.map(b => {
+        const active = b.id === activeBugId;
+        const solved = (state.solvedBugs || []).includes(b.id);
+        return `
+          <button data-bh="${b.id}" class="w-full text-left p-3.5 rounded-xl border transition flex items-center justify-between ${
+            active ? 'bg-indigo-600 text-white border-indigo-600 shadow' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+          }">
+            <div>
+              <div class="font-bold text-sm">${b.title}</div>
+              <div class="text-xs ${active ? 'text-indigo-100' : 'text-slate-500'}">${b.lang}</div>
+            </div>
+            ${solved ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+      listEl.querySelectorAll('[data-bh]').forEach(btn => {
+        btn.addEventListener('click', () => { activeBugId = btn.dataset.bh; renderBugHunt(); });
+      });
+      const b = BUG_HUNTS.find(x => x.id === activeBugId) || BUG_HUNTS[0];
+      document.getElementById('bh-lang-badge').textContent = b.lang;
+      document.getElementById('bh-title').textContent = b.title;
+      document.getElementById('bh-desc').textContent = b.desc;
+      document.getElementById('bh-editor').value = b.broken;
+      document.getElementById('bh-feedback').classList.add('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderProjects() {
+      const grid = document.getElementById('projects-grid');
+      grid.innerHTML = MINI_PROJECTS.map(p => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-500">${p.badge}</span>
+            <h3 class="font-extrabold text-lg mt-2 mb-2">${p.title}</h3>
+            <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+              ${p.steps.map((st, idx) => `<li>${idx + 1}. ${st}</li>`).join('')}
+            </ul>
+          </div>
+          <button data-proj="${p.id}" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i> Editörde Aç ve Çalıştır
+          </button>
+        </div>
+      `).join('');
+      grid.querySelectorAll('[data-proj]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = MINI_PROJECTS.find(x => x.id === btn.dataset.proj);
+          if (p) {
+            document.getElementById('pg-lang-select').value = p.lang;
+            document.getElementById('pg-editor').value = p.code;
+            switchTab('playground');
+            runPlayground();
+          }
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDS() {
+      const box = document.getElementById('ds-items');
+      box.innerHTML = dsList.map((v, i) => `
+        <div class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-mono text-sm font-bold shadow">
+          <span class="text-[10px] opacity-70 block">#${i}</span>${v}
+        </div>
+      `).join('');
+    }
+
+    async function runBinarySearchViz() {
+      const arr = [4, 9, 12, 17, 23, 31, 45, 58, 72, 88];
+      const target = Number(document.getElementById('bs-target-input').value);
+      const boxes = document.getElementById('bs-boxes');
+      const status = document.getElementById('bs-status');
+      let l = 0, r = arr.length - 1, step = 0;
+
+      const draw = (mid, lo, hi, foundIdx = -1) => {
+        boxes.innerHTML = arr.map((v, i) => {
+          let cls = 'bg-slate-100 dark:bg-slate-800 text-slate-400 opacity-40';
+          if (i === foundIdx) cls = 'bg-emerald-500 text-white scale-105';
+          else if (i === mid) cls = 'bg-amber-500 text-white';
+          else if (i >= lo && i <= hi) cls = 'bg-indigo-500/20 text-indigo-500 border border-indigo-500/40';
+          return `<div class="w-11 h-11 rounded-xl flex items-center justify-center font-mono font-bold text-sm transition ${cls}">${v}</div>`;
+        }).join('');
+      };
+
+      while (l <= r) {
+        step++;
+        const mid = Math.floor((l + r) / 2);
+        draw(mid, l, r);
+        status.textContent = `Adım ${step}: Orta indeks ${mid} (değer ${arr[mid]}) kontrol ediliyor...`;
+        await sleep(650);
+        if (arr[mid] === target) {
+          draw(mid, l, r, mid);
+          status.textContent = `Bulundu! ${target} sayısı ${step} adımda indeks ${mid} konumunda bulundu.`;
+          playTone('success');
+          return;
+        }
+        if (arr[mid] < target) l = mid + 1;
+        else r = mid - 1;
+      }
+      draw(-1, -1, -2);
+      status.textContent = `${target} dizide bulunamadı (${step} adım).`;
+      playTone('error');
+    }
+
+    // ===================== INIT & EVENTS =====================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      applySoundLabel();
+      updateHeaderAndDashboard();
+      renderLessonsView();
+      renderChallengesView();
+      renderQuiz();
+      renderFlashcard();
+      renderGlossary();
+      switchTab(state.activeTab || 'dashboard');
+
+      document.getElementById('pg-editor').value = PG_TEMPLATES['js-hello'].code;
+
+      addMentorMessage('Merhaba! Ben KodRehberi. Yazılıma nereden başlayacağını, döngüleri, web yol haritasını veya hata ayıklamayı sorabilirsin.');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.querySelectorAll('.goto-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+      });
+      document.getElementById('quick-playground-btn').addEventListener('click', () => switchTab('playground'));
+
+      document.getElementById('open-sidebar-btn').addEventListener('click', openMobileSidebar);
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTab(btn.dataset.tab);
+          document.querySelectorAll('.mnav-btn').forEach(b => {
+            b.className = b === btn
+              ? 'mnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-semibold text-indigo-600 dark:text-indigo-400'
+              : 'mnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-medium text-slate-500';
+          });
+        });
+      });
+      document.getElementById('mobile-more-btn').addEventListener('click', openMobileSidebar);
+      document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('mobile-backdrop').addEventListener('click', closeMobileSidebar);
+
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        applyTheme();
+        saveState();
+      });
+      document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        applySoundLabel();
+        saveState();
+      });
+      document.getElementById('open-reset-btn').addEventListener('click', () => {
+        document.getElementById('reset-modal').classList.remove('hidden');
+        document.getElementById('reset-modal').classList.add('flex');
+      });
+      document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+        document.getElementById('reset-modal').classList.add('hidden');
+        document.getElementById('reset-modal').classList.remove('flex');
+      });
+      document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+        state = { ...DEFAULT_STATE, darkMode: state.darkMode, soundEnabled: state.soundEnabled };
+        saveState();
+        document.getElementById('reset-modal').classList.add('hidden');
+        document.getElementById('reset-modal').classList.remove('flex');
+        updateHeaderAndDashboard();
+        renderLessonsView();
+        renderChallengesView();
+        showToast('Tüm ilerleme sıfırlandı.', 'info');
+      });
+
+      document.getElementById('copy-lesson-code-btn').addEventListener('click', () => {
+        copyText(document.getElementById('lesson-code-block').textContent);
+      });
+      document.getElementById('try-in-playground-btn').addEventListener('click', () => {
+        const lang = document.getElementById('lesson-code-lang').textContent;
+        const code = document.getElementById('lesson-code-block').textContent;
+        document.getElementById('pg-lang-select').value = lang;
+        document.getElementById('pg-editor').value = code;
+        switchTab('playground');
+        runPlayground();
+      });
+      document.getElementById('complete-lesson-btn').addEventListener('click', () => {
+        if (!state.completedLessons.includes(state.activeLessonId)) {
+          state.completedLessons.push(state.activeLessonId);
+          playTone('success');
+          unlockBadge('first-lesson');
+          addXP(25, 'Ders tamamlandı');
+          renderLessonsView();
+        }
+      });
+      document.getElementById('prev-lesson-btn').addEventListener('click', () => {
+        const tr = TRACKS.find(t => t.id === state.activeTrack);
+        const idx = tr.lessons.findIndex(l => l.id === state.activeLessonId);
+        if (idx > 0) { state.activeLessonId = tr.lessons[idx - 1].id; saveState(); renderLessonsView(); }
+      });
+      document.getElementById('next-lesson-btn').addEventListener('click', () => {
+        const tr = TRACKS.find(t => t.id === state.activeTrack);
+        const idx = tr.lessons.findIndex(l => l.id === state.activeLessonId);
+        if (idx < tr.lessons.length - 1) { state.activeLessonId = tr.lessons[idx + 1].id; saveState(); renderLessonsView(); }
+      });
+
+      document.getElementById('pg-run-btn').addEventListener('click', runPlayground);
+      document.getElementById('pg-clear-btn').addEventListener('click', () => {
+        document.getElementById('pg-editor').value = '';
+      });
+      document.getElementById('pg-template-select').addEventListener('change', (e) => {
+        const tpl = PG_TEMPLATES[e.target.value];
+        if (tpl) {
+          document.getElementById('pg-lang-select').value = tpl.lang;
+          document.getElementById('pg-editor').value = tpl.code;
+          runPlayground();
+        }
+      });
+      ['pg-editor', 'ch-editor'].forEach(id => {
+        document.getElementById(id).addEventListener('keydown', (e) => {
+          if (e.key === 'Tab') {
+            e.preventDefault();
+            const el = e.target;
+            const start = el.selectionStart;
+            el.value = el.value.substring(0, start) + '  ' + el.value.substring(el.selectionEnd);
+            el.selectionStart = el.selectionEnd = start + 2;
+          }
+        });
+      });
+
+      document.getElementById('ch-run-tests-btn').addEventListener('click', runChallengeTests);
+      document.getElementById('ch-hint-btn').addEventListener('click', () => {
+        document.getElementById('ch-hint-box').classList.toggle('hidden');
+      });
+      document.getElementById('ch-reset-code-btn').addEventListener('click', () => {
+        const ch = CHALLENGES.find(c => c.id === state.activeChallengeId);
+        if (ch) document.getElementById('ch-editor').value = ch.starter;
+      });
+
+      document.getElementById('mode-quiz-btn').addEventListener('click', () => {
+        document.getElementById('panel-quiz').classList.remove('hidden');
+        document.getElementById('panel-cards').classList.add('hidden');
+        document.getElementById('mode-quiz-btn').className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition bg-white dark:bg-slate-900 shadow-sm';
+        document.getElementById('mode-cards-btn').className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition text-slate-600 dark:text-slate-400';
+      });
+      document.getElementById('mode-cards-btn').addEventListener('click', () => {
+        document.getElementById('panel-cards').classList.remove('hidden');
+        document.getElementById('panel-quiz').classList.add('hidden');
+        document.getElementById('mode-cards-btn').className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition bg-white dark:bg-slate-900 shadow-sm';
+        document.getElementById('mode-quiz-btn').className = 'px-4 py-1.5 rounded-lg text-sm font-semibold transition text-slate-600 dark:text-slate-400';
+      });
+      document.getElementById('quiz-next-btn').addEventListener('click', () => {
+        quizIdx++;
+        renderQuiz();
+      });
+      const toggleFlip = () => {
+        cardFlipped = !cardFlipped;
+        document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', cardFlipped);
+      };
+      document.getElementById('flashcard-wrapper').addEventListener('click', toggleFlip);
+      document.getElementById('card-flip-btn').addEventListener('click', toggleFlip);
+      document.getElementById('card-prev-btn').addEventListener('click', () => {
+        cardIdx = (cardIdx - 1 + FLASHCARDS.length) % FLASHCARDS.length;
+        renderFlashcard();
+      });
+      document.getElementById('card-next-btn').addEventListener('click', () => {
+        cardIdx = (cardIdx + 1) % FLASHCARDS.length;
+        renderFlashcard();
+      });
+
+      document.getElementById('viz-size').addEventListener('input', (e) => {
+        document.getElementById('viz-size-val').textContent = e.target.value;
+        initVisualizer();
+      });
+      document.getElementById('viz-algo-select').addEventListener('change', initVisualizer);
+      document.getElementById('viz-shuffle-btn').addEventListener('click', initVisualizer);
+      document.getElementById('viz-start-btn').addEventListener('click', startVisualizer);
+
+      document.getElementById('glossary-search').addEventListener('input', renderGlossary);
+      document.querySelectorAll('.g-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeGlossaryCat = btn.dataset.cat;
+          document.querySelectorAll('.g-filter-btn').forEach(b => {
+            b.className = b === btn
+              ? 'g-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white'
+              : 'g-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800';
+          });
+          renderGlossary();
+        });
+      });
+
+      document.getElementById('mentor-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('mentor-input');
+        handleMentorQuery(inp.value);
+        inp.value = '';
+      });
+      document.querySelectorAll('.mentor-quick').forEach(btn => {
+        btn.addEventListener('click', () => handleMentorQuery(btn.textContent));
+      });
+      document.getElementById('mentor-clear-btn').addEventListener('click', () => {
+        document.getElementById('mentor-messages').innerHTML = '';
+        addMentorMessage('Sohbet temizlendi. Yeni sorunu sorabilirsin!');
+      });
+
+      renderBugHunt();
+      renderProjects();
+      renderDS();
+
+      document.getElementById('generate-cert-btn').addEventListener('click', generateCertificatePNG);
+      document.getElementById('bh-reset-btn').addEventListener('click', renderBugHunt);
+      document.getElementById('bh-check-btn').addEventListener('click', () => {
+        const b = BUG_HUNTS.find(x => x.id === activeBugId);
+        const fb = document.getElementById('bh-feedback');
+        fb.classList.remove('hidden');
+        if (b && b.check(document.getElementById('bh-editor').value)) {
+          playTone('success');
+          fb.className = 'p-3 rounded-xl text-xs font-semibold border bg-emerald-500/10 border-emerald-500/30 text-emerald-500';
+          fb.textContent = 'Harika! Hatayı başarıyla düzelttin! 🎉';
+          state.solvedBugs = state.solvedBugs || [];
+          if (!state.solvedBugs.includes(b.id)) {
+            state.solvedBugs.push(b.id);
+            addXP(35, `${b.title} çözüldü`);
+          }
+          renderBugHunt();
+        } else {
+          playTone('error');
+          fb.className = 'p-3 rounded-xl text-xs font-semibold border bg-rose-500/10 border-rose-500/30 text-rose-500';
+          fb.textContent = 'Hata hâlâ devam ediyor, ipucuna göre kodu tekrar kontrol et.';
+        }
+      });
+
+      // Visualizer sub-tabs
+      const setVizTab = (mode) => {
+        document.getElementById('viz-sort-controls').classList.toggle('hidden', mode !== 'sort');
+        document.getElementById('viz-sort-stage').classList.toggle('hidden', mode !== 'sort');
+        document.getElementById('viz-panel-ds').classList.toggle('hidden', mode !== 'ds');
+        document.getElementById('viz-panel-bsearch').classList.toggle('hidden', mode !== 'bsearch');
+      };
+      document.getElementById('viz-tab-sort').addEventListener('click', () => setVizTab('sort'));
+      document.getElementById('viz-tab-ds').addEventListener('click', () => setVizTab('ds'));
+      document.getElementById('viz-tab-bsearch').addEventListener('click', () => { setVizTab('bsearch'); runBinarySearchViz(); });
+
+      document.getElementById('ds-push-btn').addEventListener('click', () => {
+        const v = document.getElementById('ds-value-input').value.trim() || String(Math.floor(Math.random() * 90) + 10);
+        dsList.push(v);
+        document.getElementById('ds-value-input').value = '';
+        document.getElementById('ds-log').textContent = `"${v}" eklendi.`;
+        renderDS();
+      });
+      document.getElementById('ds-pop-stack-btn').addEventListener('click', () => {
+        if (!dsList.length) return;
+        const removed = dsList.pop();
+        document.getElementById('ds-log').textContent = `Stack (LIFO) ile son eleman "${removed}" çıkarıldı.`;
+        renderDS();
+      });
+      document.getElementById('ds-pop-queue-btn').addEventListener('click', () => {
+        if (!dsList.length) return;
+        const removed = dsList.shift();
+        document.getElementById('ds-log').textContent = `Queue (FIFO) ile ilk eleman "${removed}" çıkarıldı.`;
+        renderDS();
+      });
+      document.getElementById('bs-run-btn').addEventListener('click', runBinarySearchViz);
+
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+
+  <!-- Mobile Bottom App Bar -->
+  <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 flex items-center justify-around">
+    <button data-tab="dashboard" class="mnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-medium text-indigo-600 dark:text-indigo-400">
+      <i data-lucide="home" class="w-5 h-5"></i>
+      <span>Ana Sayfa</span>
+    </button>
+    <button data-tab="lessons" class="mnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-medium text-slate-500">
+      <i data-lucide="book-open" class="w-5 h-5"></i>
+      <span>Dersler</span>
+    </button>
+    <button data-tab="playground" class="mnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-medium text-slate-500">
+      <i data-lucide="code-2" class="w-5 h-5"></i>
+      <span>Editör</span>
+    </button>
+    <button data-tab="challenges" class="mnav-btn flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-medium text-slate-500">
+      <i data-lucide="swords" class="w-5 h-5"></i>
+      <span>Görevler</span>
+    </button>
+    <button id="mobile-more-btn" class="flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[11px] font-medium text-slate-500">
+      <i data-lucide="grid" class="w-5 h-5"></i>
+      <span>Diğer</span>
+    </button>
+  </nav>
+</body>
+</html>
