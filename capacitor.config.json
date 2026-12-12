@@ -1,0 +1,6 @@
+{
+  "appId": "com.kodakademi.app",
+  "appName": "KodAkademi",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
